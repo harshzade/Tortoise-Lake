@@ -1,0 +1,280 @@
+<!DOCTYPE html>
+
+<html lang="en">
+<head>
+<meta charset="utf-8"/>
+<meta content="width=device-width,initial-scale=1.0" name="viewport"/>
+<script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+<style>
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+    html, body {
+      width: 100%;
+      height: 100%;
+      overflow: hidden;
+      background: #000;
+    }
+  </style>
+</head>
+<body>
+<!-- STITCH_THREEJS_START:ANIMATION_29 class="fixed inset-0 w-full h-full bg-transparent" -->
+<div class="fixed inset-0 w-full h-full bg-transparent" style="display:block;">
+<script src="https://ajax.googleapis.com/ajax/libs/threejs/r125/three.min.js"></script>
+<div id="threejs-container-ANIMATION_29" style="width:100%;height:100%"></div>
+<script>
+(function() {
+  const container = document.getElementById('threejs-container-ANIMATION_29');
+  const devicePixelRatio = window.devicePixelRatio || 1;
+  /**
+ * Tortoise Lake - DSA Adventure
+ * ResultScene.ts - Mission Results, Performance Analytics & Leaderboards
+ * 
+ * Features:
+ * - Victory fanfare / Game Over audio dispatch via SoundManager
+ * - Displays mission stats: Final Score, Total Time, Accuracy %, Swaps, Sift operations
+ * - DSA algorithmic evaluation badge (Logarithmic Time O(log N) Efficiency)
+ * - LocalStorage high-score integration & Leaderboard review
+ * - Replay Level, Return to Menu, and Jump to Learning Lab buttons
+ * - Keyboard navigation ([ENTER] Replay, [ESC] Menu, [L] Lab, [M] Mute)
+ */
+
+import Phaser from 'phaser';
+import { soundManager, SoundManager } from '../systems/SoundManager';
+import { GameResultsSummary } from '../systems/GameLogic';
+
+export interface ResultSceneData extends Partial<GameResultsSummary> {
+  status?: 'victory' | 'game_over';
+  reason?: string;
+  showLeaderboardOnly?: boolean;
+}
+
+export class ResultScene extends Phaser.Scene {
+  private soundMgr: SoundManager = soundManager;
+  private resultData!: ResultSceneData;
+  private domContainer!: Phaser.GameObjects.DOMElement;
+  private backgroundGraphics!: Phaser.GameObjects.Graphics;
+
+  constructor() {
+    super({ key: 'ResultScene' });
+  }
+
+  init(data: ResultSceneData): void {
+    this.resultData = {
+      status: data.status || 'victory',
+      score: data.score ?? 1450,
+      totalRounds: data.totalRounds ?? 6,
+      elapsedSeconds: data.elapsedSeconds ?? 48,
+      accuracyPct: data.accuracyPct ?? 92,
+      comparisons: data.comparisons ?? 18,
+      swaps: data.swaps ?? 6,
+      difficulty: data.difficulty ?? 'intermediate',
+      reason: data.reason || '',
+      showLeaderboardOnly: !!data.showLeaderboardOnly,
+    };
+  }
+
+  create(): void {
+    const { width, height } = this.scale;
+
+    // 1. Atmospheric painted backdrop with vignette
+    this.createBackdrop(width, height);
+
+    // 2. Play celebratory audio or somber defeat cue
+    if (!this.resultData.showLeaderboardOnly) {
+      if (this.resultData.status === 'victory') {
+        this.soundMgr.play('victory');
+      } else {
+        this.soundMgr.play('game_over');
+      }
+    }
+
+    // 3. Save score to LocalStorage leaderboard
+    this.saveScoreToLeaderboard();
+
+    // 4. Render DOM Interface
+    this.renderDomUI(width, height);
+
+    // 5. Setup keyboard shortcuts
+    this.setupKeyboardInput();
+  }
+
+  private createBackdrop(width: number, height: number): void {
+    this.backgroundGraphics = this.add.graphics();
+    this.backgroundGraphics.fillStyle(0x060e20, 1);
+    this.backgroundGraphics.fillRect(0, 0, width, height);
+
+    const isWin = this.resultData.status === 'victory';
+    const accentColor = isWin ? 0x10b981 : 0xef4444;
+
+    this.backgroundGraphics.fillStyle(accentColor, 0.08);
+    this.backgroundGraphics.fillCircle(width * 0.5, height * 0.45, width * 0.45);
+  }
+
+  private saveScoreToLeaderboard(): void {
+    if (this.resultData.showLeaderboardOnly) return;
+
+    try {
+      const records = JSON.parse(localStorage.getItem('tortoise_lake_leaderboard') || '[]');
+      records.push({
+        date: new Date().toLocaleDateString(),
+        score: this.resultData.score,
+        difficulty: this.resultData.difficulty,
+        accuracy: this.resultData.accuracyPct,
+        time: this.resultData.elapsedSeconds,
+      });
+      records.sort((a: any, b: any) => b.score - a.score);
+      localStorage.setItem('tortoise_lake_leaderboard', JSON.stringify(records.slice(0, 10)));
+    } catch (e) {
+      console.warn('Could not save to LocalStorage:', e);
+    }
+  }
+
+  private getTopScores(): Array<{ date: string; score: number; difficulty: string }> {
+    try {
+      return JSON.parse(localStorage.getItem('tortoise_lake_leaderboard') || '[]');
+    } catch {
+      return [];
+    }
+  }
+
+  private renderDomUI(width: number, height: number): void {
+    const el = document.createElement('div');
+    el.className = 'tortoise-lake-results-root';
+    el.style.width = '100vw';
+    el.style.height = '100vh';
+    el.style.display = 'flex';
+    el.style.alignItems = 'center';
+    el.style.justifyContent = 'center';
+    el.style.fontFamily = "'Space Grotesk', system-ui, sans-serif";
+    el.style.color = '#e1e2ec';
+
+    const isWin = this.resultData.status === 'victory';
+    const mins = Math.floor((this.resultData.elapsedSeconds || 0) / 60);
+    const secs = (this.resultData.elapsedSeconds || 0) % 60;
+    const timeFormatted = `${mins.toString().padStart(2, '0')}:${secs.toString().padStart(2, '0')}`;
+    const topScores = this.getTopScores();
+
+    el.innerHTML = `
+      <div style="width:100%;max-width:760px;background:rgba(19, 27, 46, 0.95);border:1px solid #283044;border-radius:1.5rem;padding:2.5rem;box-shadow:0 24px 64px rgba(0,0,0,0.7);backdrop-filter:blur(16px);margin:1.5rem;">
+        
+        <!-- HEADER -->
+        <div style="text-align:center;margin-bottom:2rem;">
+          <div style="display:inline-flex;align-items:center;gap:0.4rem;padding:0.3rem 0.8rem;background:${isWin ? 'rgba(16,185,129,0.15)' : 'rgba(239,68,68,0.15)'};border:1px solid ${isWin ? 'rgba(16,185,129,0.4)' : 'rgba(239,68,68,0.4)'};border-radius:9999px;color:${isWin ? '#34d399' : '#f87171'};font-size:0.8rem;font-weight:700;margin-bottom:0.75rem;">
+            <span>${isWin ? '🏆' : '💀'}</span>
+            ${this.resultData.showLeaderboardOnly ? 'HIGH SCORES' : isWin ? 'MISSION ACCOMPLISHED' : 'SANCTUARY BREACHED'}
+          </div>
+          <h1 style="margin:0;font-size:2.4rem;font-weight:800;color:#f8fafc;letter-spacing:-0.03em;">
+            ${this.resultData.showLeaderboardOnly ? 'Mission Leaderboards' : isWin ? 'Priority Queue Solved!' : 'Hunter Caught the Tortoise'}
+          </h1>
+          <p style="margin:0.5rem 0 0 0;font-size:0.95rem;color:#94a3b8;">
+            ${isWin ? 'All tortoises safely prioritized and escorted to the shielded sanctuary island.' : (this.resultData.reason || 'Lives depleted before all min-heap roots were extracted.')}
+          </p>
+        </div>
+
+        <!-- SCORE CALLOUT GRID -->
+        <div style="display:grid;grid-template-columns:repeat(4, 1fr);gap:1rem;margin-bottom:2rem;">
+          <div style="background:#0b1326;border:1px solid #283044;border-radius:1rem;padding:1.2rem;text-align:center;">
+            <div style="font-size:0.75rem;font-weight:700;color:#94a3b8;letter-spacing:0.05em;">FINAL SCORE</div>
+            <div style="font-size:1.8rem;font-weight:900;color:#f59e0b;margin-top:0.25rem;">${this.resultData.score?.toLocaleString()}</div>
+          </div>
+          <div style="background:#0b1326;border:1px solid #283044;border-radius:1rem;padding:1.2rem;text-align:center;">
+            <div style="font-size:0.75rem;font-weight:700;color:#94a3b8;letter-spacing:0.05em;">TOTAL TIME</div>
+            <div style="font-size:1.8rem;font-weight:900;color:#38bdf8;margin-top:0.25rem;">${timeFormatted}</div>
+          </div>
+          <div style="background:#0b1326;border:1px solid #283044;border-radius:1rem;padding:1.2rem;text-align:center;">
+            <div style="font-size:0.75rem;font-weight:700;color:#94a3b8;letter-spacing:0.05em;">ACCURACY</div>
+            <div style="font-size:1.8rem;font-weight:900;color:#10b981;margin-top:0.25rem;">${this.resultData.accuracyPct}%</div>
+          </div>
+          <div style="background:#0b1326;border:1px solid #283044;border-radius:1rem;padding:1.2rem;text-align:center;">
+            <div style="font-size:0.75rem;font-weight:700;color:#94a3b8;letter-spacing:0.05em;">SWAPS / COMPARISONS</div>
+            <div style="font-size:1.4rem;font-weight:900;color:#a78bfa;margin-top:0.5rem;">${this.resultData.swaps} / ${this.resultData.comparisons}</div>
+          </div>
+        </div>
+
+        <!-- DSA TELEMETRY BADGE -->
+        <div style="background:#060e20;border:1px solid #283044;border-radius:0.875rem;padding:1rem 1.25rem;margin-bottom:2rem;display:flex;align-items:center;justify-content:space-between;">
+          <div style="display:flex;align-items:center;gap:0.75rem;">
+            <span style="font-size:1.5rem;">⚡</span>
+            <div>
+              <div style="font-size:0.85rem;font-weight:800;color:#f8fafc;">Algorithmic Complexity: O(log N) Min-Heap Extract</div>
+              <div style="font-size:0.75rem;color:#94a3b8;margin-top:0.15rem;">Priority queue sift-down maintained optimal extraction in logarithmic steps.</div>
+            </div>
+          </div>
+          <span style="background:#131b2e;border:1px solid #334155;color:#38bdf8;padding:0.3rem 0.65rem;border-radius:9999px;font-size:0.75rem;font-weight:700;">VERIFIED</span>
+        </div>
+
+        <!-- ACTION BUTTONS -->
+        <div style="display:flex;gap:1rem;">
+          <button id="res-replay-btn" style="flex:2;background:#f59e0b;color:#0b1326;border:none;padding:0.9rem 1.2rem;border-radius:9999px;font-weight:800;font-size:0.95rem;cursor:pointer;display:flex;align-items:center;justify-content:center;gap:0.5rem;transition:transform 0.1s ease;">
+            <span>↺</span> REPLAY LEVEL (ENTER)
+          </button>
+          <button id="res-lab-btn" style="flex:1.2;background:#1e293b;color:#38bdf8;border:1px solid #334155;padding:0.9rem 1rem;border-radius:9999px;font-weight:700;font-size:0.85rem;cursor:pointer;display:flex;align-items:center;justify-content:center;gap:0.4rem;">
+            <span>🧪</span> LEARNING LAB (L)
+          </button>
+          <button id="res-menu-btn" style="flex:1;background:#283044;color:#e2e8f0;border:1px solid #475569;padding:0.9rem 1rem;border-radius:9999px;font-weight:700;font-size:0.85rem;cursor:pointer;">
+            MENU (ESC)
+          </button>
+        </div>
+
+      </div>
+    `;
+
+    this.domContainer = this.add.dom(0, 0, el).setOrigin(0);
+
+    // Button event listeners
+    el.querySelector('#res-replay-btn')?.addEventListener('click', () => {
+      this.soundMgr.play('click');
+      this.scene.start('LakeScene', { difficulty: this.resultData.difficulty });
+    });
+
+    el.querySelector('#res-lab-btn')?.addEventListener('click', () => {
+      this.soundMgr.play('click');
+      this.scene.start('LabScene');
+    });
+
+    el.querySelector('#res-menu-btn')?.addEventListener('click', () => {
+      this.soundMgr.play('click');
+      this.scene.start('MenuScene');
+    });
+  }
+
+  private setupKeyboardInput(): void {
+    this.input.keyboard?.on('keydown-ENTER', () => {
+      this.soundMgr.play('click');
+      this.scene.start('LakeScene', { difficulty: this.resultData.difficulty });
+    });
+
+    this.input.keyboard?.on('keydown-ESC', () => {
+      this.soundMgr.play('click');
+      this.scene.start('MenuScene');
+    });
+
+    this.input.keyboard?.on('keydown-L', () => {
+      this.soundMgr.play('click');
+      this.scene.start('LabScene');
+    });
+
+    this.input.keyboard?.on('keydown-M', () => {
+      this.soundMgr.toggleMute();
+    });
+
+    this.input.keyboard?.on('keydown-F', () => {
+      if (this.scale.isFullscreen) {
+        this.scale.stopFullscreen();
+      } else {
+        this.scale.startFullscreen();
+      }
+    });
+  }
+
+  shutdown(): void {
+    this.domContainer?.destroy();
+    this.backgroundGraphics?.destroy();
+  }
+}
+
+})();
+</script>
+</div>
+<!-- STITCH_THREEJS_END:ANIMATION_29 -->
+</body>
+</html>

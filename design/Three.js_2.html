@@ -1,0 +1,465 @@
+<!DOCTYPE html>
+
+<html lang="en">
+<head>
+<meta charset="utf-8"/>
+<meta content="width=device-width,initial-scale=1.0" name="viewport"/>
+<script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+<style>
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+    html, body {
+      width: 100%;
+      height: 100%;
+      overflow: hidden;
+      background: #000;
+    }
+  </style>
+</head>
+<body>
+<!-- STITCH_THREEJS_START:ANIMATION_16 class="fixed inset-0 w-full h-full bg-transparent" -->
+<div class="fixed inset-0 w-full h-full bg-transparent" style="display:block;">
+<script src="https://ajax.googleapis.com/ajax/libs/threejs/r125/three.min.js"></script>
+<div id="threejs-container-ANIMATION_16" style="width:100%;height:100%"></div>
+<script>
+(function() {
+  const container = document.getElementById('threejs-container-ANIMATION_16');
+  const devicePixelRatio = window.devicePixelRatio || 1;
+  /**
+ * Tortoise Lake - DSA Adventure
+ * InGameHudDomWrapper.ts
+ *
+ * Production-ready TypeScript DOM wrapper for Phaser 3.
+ * Manages the top In-Game HUD bar: Round tracker, Shell Shields (lives),
+ * Hunter Proximity gauge, Score/Streak/Time, Hint & Pause controls,
+ * and the Tactical Priority Invariant banner.
+ */
+
+export interface HudState {
+  round: number;
+  totalRounds: number;
+  lives: number;
+  maxLives: number;
+  hunterProximityPct: number; // 0 to 100
+  score: number;
+  streak: number;
+  elapsedSeconds: number;
+  mainTortoiseId: number;
+  hintDisabled?: boolean;
+  heapStatus?: string; // e.g., 'HEAP_MUTATION_PENDING' | 'HEAP_OK'
+}
+
+export interface InGameHudConfig {
+  x?: number;
+  y?: number;
+  onHintClick?: () => void;
+  onPauseClick?: () => void;
+}
+
+export class InGameHudDomWrapper {
+  private scene: Phaser.Scene;
+  private domElement: Phaser.GameObjects.DOMElement;
+  private rootElement: HTMLElement;
+
+  constructor(scene: Phaser.Scene, config: InGameHudConfig = {}) {
+    this.scene = scene;
+    const posX = config.x ?? 640;
+    const posY = config.y ?? 68;
+
+    this.domElement = this.scene.add.dom(posX, posY).createFromHTML(this.getTemplateHTML());
+    this.rootElement = this.domElement.node as HTMLElement;
+
+    InGameHudDomWrapper.injectStyles();
+    this.bindEvents(config);
+  }
+
+  /**
+   * Updates all HUD telemetry, shields, proximity bar, and invariant banner.
+   */
+  public updateState(state: HudState): void {
+    // 1. Round & Progress Dots
+    const roundEl = this.rootElement.querySelector('#hud-round-text');
+    if (roundEl) {
+      roundEl.textContent = `Round ${state.round} of ${state.totalRounds}`;
+    }
+
+    const dotsContainer = this.rootElement.querySelector('#hud-round-dots');
+    if (dotsContainer) {
+      let dotsHtml = '';
+      for (let i = 1; i <= state.totalRounds; i++) {
+        const cls =
+          i < state.round ? 'dot-done' : i === state.round ? 'dot-active' : 'dot-pending';
+        dotsHtml += `<span class="round-dot ${cls}"></span>`;
+      }
+      dotsContainer.innerHTML = dotsHtml;
+    }
+
+    // 2. Shell Shields (Lives)
+    const shieldsEl = this.rootElement.querySelector('#hud-shields');
+    if (shieldsEl) {
+      let heartsHtml = '';
+      for (let i = 0; i < state.maxLives; i++) {
+        const alive = i < state.lives;
+        heartsHtml += `<span class="shield-heart ${alive ? 'alive' : 'lost'}">♥</span>`;
+      }
+      shieldsEl.innerHTML = heartsHtml;
+    }
+
+    // 3. Hunter Proximity
+    const pct = Math.max(0, Math.min(100, Math.round(state.hunterProximityPct)));
+    const proxLabel = this.rootElement.querySelector('#hud-prox-label');
+    const proxFill = this.rootElement.querySelector('#hud-prox-fill') as HTMLElement;
+    const proxThreat = this.rootElement.querySelector('#hud-prox-threat');
+
+    if (proxLabel) proxLabel.textContent = `HUNTER PROXIMITY: ${pct}%`;
+    if (proxFill) proxFill.style.width = `${pct}%`;
+    if (proxThreat) {
+      if (pct >= 75) {
+        proxThreat.textContent = 'IMMINENT THREAT';
+        proxThreat.className = 'prox-threat critical';
+      } else if (pct >= 45) {
+        proxThreat.textContent = 'CRITICAL THREAT';
+        proxThreat.className = 'prox-threat warning';
+      } else {
+        proxThreat.textContent = 'SAFE PERIMETER';
+        proxThreat.className = 'prox-threat safe';
+      }
+    }
+
+    // 4. Score, Streak, Pond Time
+    const scoreEl = this.rootElement.querySelector('#hud-score');
+    const streakEl = this.rootElement.querySelector('#hud-streak');
+    const timeEl = this.rootElement.querySelector('#hud-time');
+
+    if (scoreEl) scoreEl.textContent = state.score.toLocaleString();
+    if (streakEl) streakEl.textContent = `${state.streak}x`;
+    if (timeEl) {
+      const mins = Math.floor(state.elapsedSeconds / 60);
+      const secs = state.elapsedSeconds % 60;
+      timeEl.textContent = `${String(mins).padStart(2, '0')}:${String(secs).padStart(2, '0')}`;
+    }
+
+    // 5. Hint Button State
+    const hintBtn = this.rootElement.querySelector('#hud-hint-btn') as HTMLButtonElement;
+    if (hintBtn) {
+      hintBtn.disabled = Boolean(state.hintDisabled);
+    }
+
+    // 6. Tactical Priority Invariant Banner
+    const mainIdEl = this.rootElement.querySelector('#hud-main-id');
+    const heapStatusEl = this.rootElement.querySelector('#hud-heap-status');
+    if (mainIdEl) mainIdEl.textContent = `#${state.mainTortoiseId}`;
+    if (heapStatusEl && state.heapStatus) {
+      heapStatusEl.textContent = state.heapStatus;
+    }
+  }
+
+  public destroy(): void {
+    if (this.domElement) {
+      this.domElement.destroy();
+    }
+  }
+
+  private bindEvents(config: InGameHudConfig): void {
+    const hintBtn = this.rootElement.querySelector('#hud-hint-btn');
+    const pauseBtn = this.rootElement.querySelector('#hud-pause-btn');
+
+    hintBtn?.addEventListener('click', () => {
+      if (config.onHintClick) config.onHintClick();
+    });
+
+    pauseBtn?.addEventListener('click', () => {
+      if (config.onPauseClick) config.onPauseClick();
+    });
+  }
+
+  private getTemplateHTML(): string {
+    return `
+      <div id="tortoise-hud-root" class="hud-root">
+        <div class="hud-top-row">
+          <!-- Round Tracker -->
+          <div class="hud-pill hud-round-pill">
+            <span class="hud-icon-teal">◈</span>
+            <span id="hud-round-text" class="hud-round-text">Round 1 of 6</span>
+            <div id="hud-round-dots" class="hud-round-dots"></div>
+          </div>
+
+          <!-- Shell Shield -->
+          <div class="hud-pill hud-shield-pill">
+            <span class="hud-label-muted">SHELL SHIELD:</span>
+            <div id="hud-shields" class="hud-shields"></div>
+          </div>
+
+          <!-- Hunter Proximity -->
+          <div class="hud-pill hud-prox-pill">
+            <div class="prox-header">
+              <span id="hud-prox-label" class="prox-label">● HUNTER PROXIMITY: 0%</span>
+              <span id="hud-prox-threat" class="prox-threat safe">SAFE PERIMETER</span>
+            </div>
+            <div class="prox-track">
+              <div id="hud-prox-fill" class="prox-fill" style="width: 0%;"></div>
+            </div>
+          </div>
+
+          <!-- Score / Streak / Time -->
+          <div class="hud-metrics-group">
+            <div class="hud-metric-box">
+              <div class="metric-label">SCORE</div>
+              <div id="hud-score" class="metric-val text-amber">0</div>
+            </div>
+            <div class="hud-metric-box">
+              <div class="metric-label">STREAK</div>
+              <div class="metric-val text-teal"><span id="hud-streak">0x</span> <span class="streak-sub">CLEAN</span></div>
+            </div>
+            <div class="hud-metric-box">
+              <div class="metric-label">POND TIME</div>
+              <div id="hud-time" class="metric-val text-sky">00:00</div>
+            </div>
+          </div>
+        </div>
+
+        <div class="hud-sub-row">
+          <div class="hud-actions">
+            <button id="hud-hint-btn" class="hud-btn hud-btn-amber">
+              <span>💡 HINT (-25)</span>
+              <kbd>H</kbd>
+            </button>
+            <button id="hud-pause-btn" class="hud-btn hud-btn-dark">
+              <span>⏸ PAUSE</span>
+              <kbd>ESC</kbd>
+            </button>
+          </div>
+
+          <div class="hud-invariant-banner">
+            <span class="inv-text">
+              ⚠ <strong>TACTICAL PRIORITY INVARIANT:</strong> Hunter targeting Main Tortoise
+              <strong id="hud-main-id" class="text-amber">#1</strong>! Click the nearest lake tortoise
+              (<span class="text-teal">Min-Key distance</span>) to extract &amp; swap.
+            </span>
+            <span id="hud-heap-status" class="inv-badge">● HEAP_MUTATION_PENDING</span>
+          </div>
+        </div>
+      </div>
+    `;
+  }
+
+  private static injectStyles(): void {
+    if (document.getElementById('tortoise-hud-styles')) return;
+
+    const styleEl = document.createElement('style');
+    styleEl.id = 'tortoise-hud-styles';
+    styleEl.innerHTML = `
+      .hud-root {
+        width: 1220px;
+        font-family: 'Space Grotesk', ui-sans-serif, system-ui, sans-serif;
+        color: #e2e8f0;
+        user-select: none;
+        pointer-events: auto;
+        display: flex;
+        flex-direction: column;
+        gap: 8px;
+      }
+
+      .hud-top-row {
+        display: flex;
+        align-items: center;
+        gap: 10px;
+      }
+
+      .hud-pill {
+        background: #0e1726;
+        border: 1px solid rgba(49, 57, 77, 0.75);
+        border-radius: 10px;
+        padding: 8px 14px;
+        display: flex;
+        align-items: center;
+        gap: 10px;
+        box-shadow: 0 4px 12px rgba(0, 0, 0, 0.4);
+      }
+
+      .hud-round-text {
+        font-weight: 700;
+        font-size: 14px;
+        color: #f8fafc;
+      }
+
+      .hud-round-dots {
+        display: flex;
+        gap: 5px;
+      }
+
+      .round-dot {
+        width: 8px;
+        height: 8px;
+        border-radius: 50%;
+      }
+      .dot-done { background: #14b8a6; }
+      .dot-active { background: #f59e0b; box-shadow: 0 0 8px #f59e0b; }
+      .dot-pending { background: #334155; }
+
+      .hud-label-muted {
+        font-size: 11px;
+        font-weight: 700;
+        color: #94a3b8;
+        letter-spacing: 0.04em;
+      }
+
+      .hud-shields {
+        display: flex;
+        gap: 4px;
+        font-size: 16px;
+      }
+      .shield-heart.alive { color: #f59e0b; text-shadow: 0 0 8px rgba(245, 158, 11, 0.5); }
+      .shield-heart.lost { color: #334155; }
+
+      .hud-prox-pill {
+        flex: 1;
+        flex-direction: column;
+        align-items: stretch;
+        gap: 5px;
+      }
+
+      .prox-header {
+        display: flex;
+        justify-content: space-between;
+        font-size: 10px;
+        font-weight: 700;
+        letter-spacing: 0.04em;
+      }
+
+      .prox-label { color: #cbd5e1; }
+      .prox-threat.safe { color: #14b8a6; }
+      .prox-threat.warning { color: #f59e0b; }
+      .prox-threat.critical { color: #ef4444; }
+
+      .prox-track {
+        height: 6px;
+        background: #060e20;
+        border-radius: 999px;
+        overflow: hidden;
+      }
+
+      .prox-fill {
+        height: 100%;
+        background: linear-gradient(90deg, #14b8a6 0%, #f59e0b 65%, #ef4444 100%);
+        transition: width 0.3s ease;
+      }
+
+      .hud-metrics-group {
+        display: flex;
+        gap: 8px;
+      }
+
+      .hud-metric-box {
+        background: #0e1726;
+        border: 1px solid rgba(49, 57, 77, 0.75);
+        border-radius: 10px;
+        padding: 6px 12px;
+        min-width: 82px;
+        text-align: center;
+      }
+
+      .metric-label {
+        font-size: 9px;
+        font-weight: 700;
+        color: #64748b;
+        letter-spacing: 0.05em;
+      }
+
+      .metric-val {
+        font-size: 16px;
+        font-weight: 800;
+        font-family: monospace;
+      }
+
+      .streak-sub {
+        font-size: 9px;
+        font-family: 'Space Grotesk', sans-serif;
+        color: #94a3b8;
+      }
+
+      .hud-sub-row {
+        display: flex;
+        align-items: center;
+        gap: 10px;
+      }
+
+      .hud-actions {
+        display: flex;
+        gap: 8px;
+      }
+
+      .hud-btn {
+        border: none;
+        border-radius: 999px;
+        padding: 6px 14px;
+        font-size: 12px;
+        font-weight: 700;
+        cursor: pointer;
+        display: flex;
+        align-items: center;
+        gap: 6px;
+        transition: transform 0.12s ease, opacity 0.15s ease;
+      }
+
+      .hud-btn:hover:not(:disabled) { transform: translateY(-1px); }
+      .hud-btn:disabled { opacity: 0.45; cursor: not-allowed; }
+
+      .hud-btn-amber {
+        background: #f59e0b;
+        color: #0b1326;
+      }
+
+      .hud-btn-dark {
+        background: #131b2e;
+        color: #e2e8f0;
+        border: 1px solid #334155;
+      }
+
+      .hud-btn kbd {
+        background: rgba(0, 0, 0, 0.25);
+        padding: 1px 5px;
+        border-radius: 4px;
+        font-size: 10px;
+        font-family: monospace;
+      }
+
+      .hud-invariant-banner {
+        flex: 1;
+        background: rgba(127, 29, 29, 0.22);
+        border: 1px solid rgba(239, 68, 68, 0.4);
+        border-radius: 10px;
+        padding: 6px 14px;
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        font-size: 12px;
+        color: #fecaca;
+      }
+
+      .inv-badge {
+        background: #060e20;
+        border: 1px solid #334155;
+        color: #14b8a6;
+        font-family: monospace;
+        font-size: 10px;
+        font-weight: 700;
+        padding: 3px 8px;
+        border-radius: 999px;
+      }
+
+      .text-teal { color: #14b8a6; }
+      .text-amber { color: #f59e0b; }
+      .text-sky { color: #38bdf8; }
+      .hud-icon-teal { color: #14b8a6; }
+    `;
+
+    document.head.appendChild(styleEl);
+  }
+}
+
+})();
+</script>
+</div>
+<!-- STITCH_THREEJS_END:ANIMATION_16 -->
+</body>
+</html>

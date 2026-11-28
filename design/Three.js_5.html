@@ -1,0 +1,447 @@
+<!DOCTYPE html>
+
+<html lang="en">
+<head>
+<meta charset="utf-8"/>
+<meta content="width=device-width,initial-scale=1.0" name="viewport"/>
+<script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+<style>
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+    html, body {
+      width: 100%;
+      height: 100%;
+      overflow: hidden;
+      background: #000;
+    }
+  </style>
+</head>
+<body>
+<!-- STITCH_THREEJS_START:ANIMATION_26 class="fixed inset-0 w-full h-full bg-transparent" -->
+<div class="fixed inset-0 w-full h-full bg-transparent" style="display:block;">
+<script src="https://ajax.googleapis.com/ajax/libs/threejs/r125/three.min.js"></script>
+<div id="threejs-container-ANIMATION_26" style="width:100%;height:100%"></div>
+<script>
+(function() {
+  const container = document.getElementById('threejs-container-ANIMATION_26');
+  const devicePixelRatio = window.devicePixelRatio || 1;
+  /**
+ * InGameHudDomWrapper.ts
+ * Integrates Phaser 3 with the Tortoise Lake In-Game HUD and Interactive Pause Overlay
+ * 
+ * Features:
+ * - Top in-game HUD telemetry bar (Round, Lives, Hunter proximity bar, Score, Hint button, Pause button)
+ * - Modal Pause Overlay with Game Snapshot (Round, Score, Elapsed Time, Heap State)
+ * - Full Web Audio Synthesizer Controls (Master, SFX, Ambient volume sliders + Mute All button)
+ * - Hotkey guide ([ESC], [M], [H], [SPACE], [F])
+ * - Event callbacks for resume, restart, menu, volume changes, mute toggle, and hint
+ */
+
+import { SoundManager } from '../systems/SoundManager';
+
+export interface HudState {
+  round: number;
+  totalRounds: number;
+  lives: number;
+  maxLives: number;
+  hunterProximityPct: number;
+  score: number;
+  streak: number;
+  elapsedSeconds: number;
+  mainTortoiseId: number;
+  isPaused?: boolean;
+  hintDisabled?: boolean;
+}
+
+export interface InGameHudOptions {
+  x: number;
+  y: number;
+  soundManager?: SoundManager;
+  onHintClick?: () => void;
+  onPauseToggle?: (isPaused: boolean) => void;
+  onResumeClick?: () => void;
+  onRestartClick?: () => void;
+  onMenuClick?: () => void;
+  onMasterVolumeChange?: (val: number) => void;
+  onSfxVolumeChange?: (val: number) => void;
+  onAmbientVolumeChange?: (val: number) => void;
+  onMuteToggle?: (isMuted: boolean) => void;
+}
+
+export class InGameHudDomWrapper {
+  private element: HTMLElement;
+  private domObj: Phaser.GameObjects.DOMElement;
+  private soundManager?: SoundManager;
+  private options: InGameHudOptions;
+  private isPaused: boolean = false;
+  private isMuted: boolean = false;
+
+  // Cached volume values
+  private masterVol: number = 80;
+  private sfxVol: number = 85;
+  private ambientVol: number = 35;
+
+  constructor(scene: Phaser.Scene, options: InGameHudOptions) {
+    this.options = options;
+    this.soundManager = options.soundManager;
+
+    this.element = document.createElement('div');
+    this.element.className = 'tortoise-lake-hud-root';
+    this.element.style.position = 'relative';
+    this.element.style.width = '100vw';
+    this.element.style.height = '100vh';
+    this.element.style.pointerEvents = 'none'; // allow click-through to game canvas outside UI controls
+    this.element.style.fontFamily = "'Space Grotesk', system-ui, -apple-system, sans-serif";
+
+    this.element.innerHTML = `
+      <!-- TOP HUD BAR CONTAINER -->
+      <div style="position:absolute;top:1.5rem;left:50%;transform:translateX(-50%);pointer-events:auto;z-index:40;">
+        <div style="display:flex;align-items:center;gap:1.25rem;padding:0.6rem 1.4rem;background:rgba(19, 27, 46, 0.92);backdrop-filter:blur(12px);border:1px solid #283044;border-radius:9999px;color:#e1e2ec;box-shadow:0 12px 32px rgba(0,0,0,0.5);">
+          <!-- ROUND INDICATOR -->
+          <div style="display:flex;align-items:center;gap:0.4rem;">
+            <span style="color:#94a3b8;font-size:0.75rem;font-weight:700;letter-spacing:0.05em;">ROUND</span>
+            <span id="hud-round" style="color:#f59e0b;font-weight:800;font-size:0.95rem;">1 / 6</span>
+          </div>
+
+          <div style="height:1.25rem;width:1px;background:#283044;"></div>
+
+          <!-- LIVES SHIELD HEARTS -->
+          <div style="display:flex;align-items:center;gap:0.35rem;">
+            <span style="color:#94a3b8;font-size:0.75rem;font-weight:700;margin-right:0.15rem;">SHIELD</span>
+            <div id="hud-lives" style="display:flex;align-items:center;gap:0.25rem;"></div>
+          </div>
+
+          <div style="height:1.25rem;width:1px;background:#283044;"></div>
+
+          <!-- HUNTER THREAT GAUGE -->
+          <div style="display:flex;align-items:center;gap:0.5rem;">
+            <span style="color:#94a3b8;font-size:0.75rem;font-weight:700;letter-spacing:0.05em;">HUNTER</span>
+            <div style="width:75px;height:7px;background:#0b1326;border-radius:9999px;overflow:hidden;border:1px solid #31394d;">
+              <div id="hud-proximity-bar" style="width:0%;height:100%;background:linear-gradient(90deg, #10b981, #f59e0b, #ef4444);transition:width 0.35s ease;"></div>
+            </div>
+          </div>
+
+          <div style="height:1.25rem;width:1px;background:#283044;"></div>
+
+          <!-- SCORE COUNTER -->
+          <div style="display:flex;align-items:center;gap:0.4rem;">
+            <span style="color:#94a3b8;font-size:0.75rem;font-weight:700;letter-spacing:0.05em;">SCORE</span>
+            <span id="hud-score" style="color:#10b981;font-weight:800;font-size:0.95rem;">0</span>
+          </div>
+
+          <!-- HINT BUTTON -->
+          <button id="hud-hint-btn" style="background:#1e293b;border:1px solid #f59e0b;color:#f59e0b;padding:0.3rem 0.8rem;border-radius:9999px;cursor:pointer;font-weight:700;font-size:0.75rem;display:flex;align-items:center;gap:0.3rem;transition:all 0.15s ease;">
+            <span>💡</span> HINT (H)
+          </button>
+
+          <!-- PAUSE TOGGLE BUTTON -->
+          <button id="hud-pause-btn" style="background:#283044;border:1px solid #475569;color:#e2e8f0;padding:0.3rem 0.75rem;border-radius:9999px;cursor:pointer;font-weight:700;font-size:0.75rem;display:flex;align-items:center;gap:0.3rem;transition:all 0.15s ease;">
+            <span id="hud-pause-icon">⏸</span> PAUSE
+          </button>
+        </div>
+      </div>
+
+      <!-- IN-GAME PAUSE OVERLAY MODAL -->
+      <div id="pause-modal-backdrop" style="position:fixed;inset:0;background:rgba(6,14,32,0.85);backdrop-filter:blur(8px);display:none;align-items:center;justify-content:center;pointer-events:auto;z-index:50;">
+        <div style="width:100%;max-width:540px;background:#131b2e;border:1px solid #283044;border-radius:1.25rem;padding:2rem;color:#e1e2ec;box-shadow:0 24px 64px rgba(0,0,0,0.7);margin:1rem;">
+          
+          <!-- MODAL HEADER -->
+          <div style="display:flex;justify-content:space-between;align-items:flex-start;margin-bottom:1.5rem;border-bottom:1px solid #283044;padding-bottom:1rem;">
+            <div>
+              <div style="display:inline-flex;align-items:center;gap:0.4rem;padding:0.2rem 0.6rem;background:rgba(245,158,11,0.15);border:1px solid rgba(245,158,11,0.4);border-radius:9999px;color:#f59e0b;font-size:0.75rem;font-weight:700;margin-bottom:0.4rem;">
+                <span style="display:inline-block;width:6px;height:6px;background:#f59e0b;border-radius:9999px;"></span>
+                MISSION HALTED
+              </div>
+              <h2 style="margin:0;font-size:1.5rem;font-weight:800;color:#f8fafc;letter-spacing:-0.02em;">Tactical Pause</h2>
+            </div>
+            <button id="pause-close-btn" style="background:transparent;border:none;color:#94a3b8;font-size:1.5rem;cursor:pointer;line-height:1;padding:0.2rem 0.5rem;border-radius:6px;">✕</button>
+          </div>
+
+          <!-- ROUND & STATE TELEMETRY MINI CARDS -->
+          <div style="display:grid;grid-template-columns:repeat(3, 1fr);gap:0.75rem;margin-bottom:1.5rem;">
+            <div style="background:#0b1326;border:1px solid #283044;border-radius:0.75rem;padding:0.75rem;text-align:center;">
+              <div style="font-size:0.7rem;color:#94a3b8;font-weight:700;">ACTIVE ROUND</div>
+              <div id="pause-round-val" style="font-size:1.15rem;font-weight:800;color:#f59e0b;margin-top:0.2rem;">Round 1 / 6</div>
+            </div>
+            <div style="background:#0b1326;border:1px solid #283044;border-radius:0.75rem;padding:0.75rem;text-align:center;">
+              <div style="font-size:0.7rem;color:#94a3b8;font-weight:700;">SCORE</div>
+              <div id="pause-score-val" style="font-size:1.15rem;font-weight:800;color:#10b981;margin-top:0.2rem;">0</div>
+            </div>
+            <div style="background:#0b1326;border:1px solid #283044;border-radius:0.75rem;padding:0.75rem;text-align:center;">
+              <div style="font-size:0.7rem;color:#94a3b8;font-weight:700;">ELAPSED TIME</div>
+              <div id="pause-time-val" style="font-size:1.15rem;font-weight:800;color:#38bdf8;margin-top:0.2rem;">00:00</div>
+            </div>
+          </div>
+
+          <!-- ALGORITHMIC HEAP STATUS CALLOUT -->
+          <div style="background:#060e20;border-left:3px solid #f59e0b;border-radius:0.5rem;padding:0.65rem 0.9rem;margin-bottom:1.5rem;font-size:0.75rem;color:#94a3b8;display:flex;align-items:center;gap:0.6rem;">
+            <span style="font-size:1rem;">🔒</span>
+            <span><strong>HEAP STATUS: LOCKED</strong> — Priority queue state and distance registers preserved during pause.</span>
+          </div>
+
+          <!-- AUDIO ENGINE SYNTHESIS CONTROLS -->
+          <div style="background:#0b1326;border:1px solid #283044;border-radius:0.875rem;padding:1.25rem;margin-bottom:1.5rem;">
+            <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:1rem;">
+              <div style="font-size:0.85rem;font-weight:700;color:#f8fafc;display:flex;align-items:center;gap:0.4rem;">
+                <span>🔊</span> AUDIO ENGINE (WEB AUDIO API)
+              </div>
+              <button id="pause-mute-btn" style="background:#1e293b;border:1px solid #334155;color:#e2e8f0;padding:0.25rem 0.65rem;border-radius:9999px;font-size:0.75rem;font-weight:600;cursor:pointer;transition:all 0.15s ease;">
+                <span id="pause-mute-label">Mute All (M)</span>
+              </button>
+            </div>
+
+            <!-- Master Volume Slider -->
+            <div style="margin-bottom:0.85rem;">
+              <div style="display:flex;justify-content:space-between;font-size:0.75rem;margin-bottom:0.35rem;">
+                <span style="color:#cbd5e1;">Master Gain</span>
+                <span id="master-vol-badge" style="color:#f59e0b;font-weight:700;">80%</span>
+              </div>
+              <input type="range" id="master-vol-range" min="0" max="100" value="80" style="width:100%;accent-color:#f59e0b;cursor:pointer;" />
+            </div>
+
+            <!-- SFX Volume Slider -->
+            <div style="margin-bottom:0.85rem;">
+              <div style="display:flex;justify-content:space-between;font-size:0.75rem;margin-bottom:0.35rem;">
+                <span style="color:#cbd5e1;">SFX Synthesizer (clicks, pops, fanfare)</span>
+                <span id="sfx-vol-badge" style="color:#a78bfa;font-weight:700;">85%</span>
+              </div>
+              <input type="range" id="sfx-vol-range" min="0" max="100" value="85" style="width:100%;accent-color:#a78bfa;cursor:pointer;" />
+            </div>
+
+            <!-- Lake Pond Ambience Slider -->
+            <div>
+              <div style="display:flex;justify-content:space-between;font-size:0.75rem;margin-bottom:0.35rem;">
+                <span style="color:#cbd5e1;">Pond Ambience (water swells, chirps)</span>
+                <span id="ambient-vol-badge" style="color:#38bdf8;font-weight:700;">35%</span>
+              </div>
+              <input type="range" id="ambient-vol-range" min="0" max="100" value="35" style="width:100%;accent-color:#38bdf8;cursor:pointer;" />
+            </div>
+          </div>
+
+          <!-- HOTKEY REFERENCE STRIP -->
+          <div style="display:flex;justify-content:center;gap:0.75rem;font-size:0.7rem;color:#64748b;margin-bottom:1.5rem;flex-wrap:wrap;">
+            <span><kbd style="background:#1e293b;padding:0.15rem 0.4rem;border-radius:4px;color:#cbd5e1;">ESC</kbd> Resume</span>
+            <span><kbd style="background:#1e293b;padding:0.15rem 0.4rem;border-radius:4px;color:#cbd5e1;">M</kbd> Mute</span>
+            <span><kbd style="background:#1e293b;padding:0.15rem 0.4rem;border-radius:4px;color:#cbd5e1;">H</kbd> Hint</span>
+            <span><kbd style="background:#1e293b;padding:0.15rem 0.4rem;border-radius:4px;color:#cbd5e1;">SPACE</kbd> Step Solve</span>
+            <span><kbd style="background:#1e293b;padding:0.15rem 0.4rem;border-radius:4px;color:#cbd5e1;">F</kbd> Fullscreen</span>
+          </div>
+
+          <!-- MODAL ACTIONS -->
+          <div style="display:flex;gap:0.75rem;">
+            <button id="pause-resume-btn" style="flex:2;background:#f59e0b;color:#0b1326;border:none;padding:0.75rem 1rem;border-radius:9999px;font-weight:800;font-size:0.9rem;cursor:pointer;transition:background 0.15s ease;display:flex;align-items:center;justify-content:center;gap:0.4rem;">
+              <span>▶</span> RESUME MISSION
+            </button>
+            <button id="pause-restart-btn" style="flex:1;background:#283044;color:#e2e8f0;border:1px solid #475569;padding:0.75rem 1rem;border-radius:9999px;font-weight:700;font-size:0.85rem;cursor:pointer;transition:background 0.15s ease;">
+              ↺ RESTART
+            </button>
+            <button id="pause-menu-btn" style="flex:1;background:#1e293b;color:#94a3b8;border:1px solid #334155;padding:0.75rem 1rem;border-radius:9999px;font-weight:700;font-size:0.85rem;cursor:pointer;transition:background 0.15s ease;">
+              ⚙ SETUP
+            </button>
+          </div>
+
+        </div>
+      </div>
+    `;
+
+    this.domObj = scene.add.dom(options.x, options.y, this.element);
+    this.setupEventListeners();
+  }
+
+  private setupEventListeners(): void {
+    // Top HUD buttons
+    this.element.querySelector('#hud-hint-btn')?.addEventListener('click', () => {
+      this.soundManager?.play('click');
+      this.options.onHintClick?.();
+    });
+
+    this.element.querySelector('#hud-pause-btn')?.addEventListener('click', () => {
+      this.soundManager?.play('click');
+      this.setPaused(!this.isPaused);
+    });
+
+    // Pause Modal buttons
+    this.element.querySelector('#pause-close-btn')?.addEventListener('click', () => {
+      this.soundManager?.play('click');
+      this.setPaused(false);
+    });
+
+    this.element.querySelector('#pause-resume-btn')?.addEventListener('click', () => {
+      this.soundManager?.play('click');
+      this.setPaused(false);
+      this.options.onResumeClick?.();
+    });
+
+    this.element.querySelector('#pause-restart-btn')?.addEventListener('click', () => {
+      this.soundManager?.play('click');
+      this.setPaused(false);
+      this.options.onRestartClick?.();
+    });
+
+    this.element.querySelector('#pause-menu-btn')?.addEventListener('click', () => {
+      this.soundManager?.play('click');
+      this.setPaused(false);
+      this.options.onMenuClick?.();
+    });
+
+    // Volume Sliders
+    const masterSlider = this.element.querySelector('#master-vol-range') as HTMLInputElement;
+    const masterBadge = this.element.querySelector('#master-vol-badge');
+    masterSlider?.addEventListener('input', (e) => {
+      const val = parseInt((e.target as HTMLInputElement).value, 10);
+      this.masterVol = val;
+      if (masterBadge) masterBadge.textContent = `${val}%`;
+      this.soundManager?.setMasterVolume(val / 100);
+      this.options.onMasterVolumeChange?.(val / 100);
+    });
+
+    const sfxSlider = this.element.querySelector('#sfx-vol-range') as HTMLInputElement;
+    const sfxBadge = this.element.querySelector('#sfx-vol-badge');
+    sfxSlider?.addEventListener('input', (e) => {
+      const val = parseInt((e.target as HTMLInputElement).value, 10);
+      this.sfxVol = val;
+      if (sfxBadge) sfxBadge.textContent = `${val}%`;
+      this.options.onSfxVolumeChange?.(val / 100);
+    });
+
+    const ambientSlider = this.element.querySelector('#ambient-vol-range') as HTMLInputElement;
+    const ambientBadge = this.element.querySelector('#ambient-vol-badge');
+    ambientSlider?.addEventListener('input', (e) => {
+      const val = parseInt((e.target as HTMLInputElement).value, 10);
+      this.ambientVol = val;
+      if (ambientBadge) ambientBadge.textContent = `${val}%`;
+      this.options.onAmbientVolumeChange?.(val / 100);
+    });
+
+    // Mute Button in Pause Modal
+    const muteBtn = this.element.querySelector('#pause-mute-btn');
+    muteBtn?.addEventListener('click', () => {
+      this.toggleMute();
+    });
+
+    // Global Key Listener for ESC and M
+    window.addEventListener('keydown', this.handleKeyDown);
+  }
+
+  private handleKeyDown = (e: KeyboardEvent): void => {
+    if (e.key === 'Escape') {
+      this.setPaused(!this.isPaused);
+    } else if (e.key === 'm' || e.key === 'M') {
+      this.toggleMute();
+    }
+  };
+
+  /**
+   * Set pause modal visibility and notify listeners
+   */
+  public setPaused(paused: boolean): void {
+    this.isPaused = paused;
+    const modal = this.element.querySelector('#pause-modal-backdrop') as HTMLElement;
+    const pauseIcon = this.element.querySelector('#hud-pause-icon');
+
+    if (modal) {
+      modal.style.display = this.isPaused ? 'flex' : 'none';
+    }
+    if (pauseIcon) {
+      pauseIcon.textContent = this.isPaused ? '▶' : '⏸';
+    }
+
+    this.options.onPauseToggle?.(this.isPaused);
+  }
+
+  public getPaused(): boolean {
+    return this.isPaused;
+  }
+
+  /**
+   * Toggle mute state and sync with SoundManager and UI labels
+   */
+  public toggleMute(): boolean {
+    this.isMuted = !this.isMuted;
+    if (this.soundManager) {
+      this.isMuted = this.soundManager.toggleMute();
+    }
+
+    const muteBtn = this.element.querySelector('#pause-mute-btn') as HTMLElement;
+    const muteLabel = this.element.querySelector('#pause-mute-label');
+
+    if (this.isMuted) {
+      if (muteLabel) muteLabel.textContent = 'Unmute All (M)';
+      if (muteBtn) {
+        muteBtn.style.background = '#ef4444';
+        muteBtn.style.borderColor = '#dc2626';
+        muteBtn.style.color = '#ffffff';
+      }
+    } else {
+      if (muteLabel) muteLabel.textContent = 'Mute All (M)';
+      if (muteBtn) {
+        muteBtn.style.background = '#1e293b';
+        muteBtn.style.borderColor = '#334155';
+        muteBtn.style.color = '#e2e8f0';
+      }
+    }
+
+    this.options.onMuteToggle?.(this.isMuted);
+    return this.isMuted;
+  }
+
+  /**
+   * Real-time HUD and Pause modal state synchronizer
+   */
+  public updateState(state: HudState): void {
+    // 1. Round Display
+    const roundEl = this.element.querySelector('#hud-round');
+    if (roundEl) roundEl.textContent = `${state.round} / ${state.totalRounds}`;
+    const pauseRoundVal = this.element.querySelector('#pause-round-val');
+    if (pauseRoundVal) pauseRoundVal.textContent = `Round ${state.round} / ${state.totalRounds}`;
+
+    // 2. Score Counter
+    const scoreEl = this.element.querySelector('#hud-score');
+    if (scoreEl) scoreEl.textContent = state.score.toLocaleString();
+    const pauseScoreVal = this.element.querySelector('#pause-score-val');
+    if (pauseScoreVal) pauseScoreVal.textContent = state.score.toLocaleString();
+
+    // 3. Proximity Bar
+    const barEl = this.element.querySelector('#hud-proximity-bar') as HTMLElement;
+    if (barEl) barEl.style.width = `${state.hunterProximityPct}%`;
+
+    // 4. Lives Shield
+    const livesEl = this.element.querySelector('#hud-lives');
+    if (livesEl) {
+      livesEl.innerHTML = Array.from({ length: state.maxLives }, (_, i) => 
+        `<span style="color:${i < state.lives ? '#ef4444' : '#475569'};font-size:1.1rem;line-height:1;">♥</span>`
+      ).join('');
+    }
+
+    // 5. Elapsed Time Formatter
+    const pauseTimeVal = this.element.querySelector('#pause-time-val');
+    if (pauseTimeVal) {
+      const mins = Math.floor(state.elapsedSeconds / 60);
+      const secs = state.elapsedSeconds % 60;
+      pauseTimeVal.textContent = `${mins.toString().padStart(2, '0')}:${secs.toString().padStart(2, '0')}`;
+    }
+
+    // 6. Hint Button Visibility/Disabled
+    const hintBtn = this.element.querySelector('#hud-hint-btn') as HTMLButtonElement;
+    if (hintBtn && state.hintDisabled !== undefined) {
+      hintBtn.style.opacity = state.hintDisabled ? '0.4' : '1';
+      hintBtn.disabled = state.hintDisabled;
+    }
+
+    // 7. Paused status override if provided by state
+    if (state.isPaused !== undefined && state.isPaused !== this.isPaused) {
+      this.setPaused(state.isPaused);
+    }
+  }
+
+  public destroy(): void {
+    window.removeEventListener('keydown', this.handleKeyDown);
+    this.domObj.destroy();
+  }
+}
+
+})();
+</script>
+</div>
+<!-- STITCH_THREEJS_END:ANIMATION_26 -->
+</body>
+</html>

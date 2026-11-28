@@ -1,0 +1,8 @@
+{
+  "name": "Tortoise Lake: DSA Min-Heap",
+  "description": "Interactive 3D/2D Priority Queue & Binary Min-Heap tactical defense game, algorithm visualizer, and DSA learning laboratory.",
+  "requestFramePermissions": [],
+  "majorCapabilities": [
+    "MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"
+  ]
+}

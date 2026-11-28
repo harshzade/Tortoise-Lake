@@ -1,0 +1,436 @@
+<!DOCTYPE html>
+
+<html lang="en">
+<head>
+<meta charset="utf-8"/>
+<meta content="width=device-width,initial-scale=1.0" name="viewport"/>
+<script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+<style>
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+    html, body {
+      width: 100%;
+      height: 100%;
+      overflow: hidden;
+      background: #000;
+    }
+  </style>
+</head>
+<body>
+<!-- STITCH_THREEJS_START:ANIMATION_30 class="fixed inset-0 w-full h-full bg-transparent" -->
+<div class="fixed inset-0 w-full h-full bg-transparent" style="display:block;">
+<script src="https://ajax.googleapis.com/ajax/libs/threejs/r125/three.min.js"></script>
+<div id="threejs-container-ANIMATION_30" style="width:100%;height:100%"></div>
+<script>
+(function() {
+  const container = document.getElementById('threejs-container-ANIMATION_30');
+  const devicePixelRatio = window.devicePixelRatio || 1;
+  /**
+ * Tortoise Lake - DSA Adventure
+ * LabScene.ts - Interactive DSA Learning Lab & Binary Heap Sandbox
+ * 
+ * Features:
+ * - Interactive step-by-step Min-Heap playground (Insert, Extract-Min, Peek, Clear)
+ * - Array vs Tree visual representation synchronized in real time
+ * - Procedural audio cues on heap mutation (sift_swap, click, correct, error)
+ * - Sift-Up & Sift-Down step debugger with comparisons counter
+ * - Algorithmic complexity cheatsheet (Time & Space complexity tables)
+ * - Transition back to MenuScene or LakeScene
+ * - Hotkeys: [ESC] Menu, [SPACE] Step Solve, [M] Mute
+ */
+
+import Phaser from 'phaser';
+import { soundManager, SoundManager } from '../systems/SoundManager';
+
+interface HeapNode {
+  id: number;
+  val: number;
+}
+
+export class LabScene extends Phaser.Scene {
+  private soundMgr: SoundManager = soundManager;
+  private domContainer!: Phaser.GameObjects.DOMElement;
+  private backgroundGraphics!: Phaser.GameObjects.Graphics;
+
+  // Sandbox Binary Min-Heap state
+  private heap: HeapNode[] = [
+    { id: 1, val: 142 },
+    { id: 2, val: 198 },
+    { id: 3, val: 245 },
+    { id: 4, val: 310 },
+    { id: 5, val: 280 },
+    { id: 6, val: 412 },
+  ];
+  private nextId: number = 7;
+  private totalComparisons: number = 0;
+  private totalSwaps: number = 0;
+
+  constructor() {
+    super({ key: 'LabScene' });
+  }
+
+  create(): void {
+    const { width, height } = this.scale;
+
+    // 1. Draw Lab background
+    this.createBackdrop(width, height);
+
+    // 2. Play ambient tone or chime
+    this.soundMgr.play('click');
+
+    // 3. Mount Sandbox DOM UI
+    this.renderDomUI();
+
+    // 4. Setup Keyboard Navigation
+    this.setupKeyboardInput();
+  }
+
+  private createBackdrop(width: number, height: number): void {
+    this.backgroundGraphics = this.add.graphics();
+    this.backgroundGraphics.fillStyle(0x060e20, 1);
+    this.backgroundGraphics.fillRect(0, 0, width, height);
+
+    // Cyan glowing ambient pool
+    this.backgroundGraphics.fillStyle(0x0b1d3a, 0.7);
+    this.backgroundGraphics.fillCircle(width * 0.5, height * 0.5, width * 0.4);
+  }
+
+  private renderDomUI(): void {
+    const el = document.createElement('div');
+    el.className = 'tortoise-lake-lab-root';
+    el.style.width = '100vw';
+    el.style.height = '100vh';
+    el.style.display = 'flex';
+    el.style.alignItems = 'center';
+    el.style.justifyContent = 'center';
+    el.style.fontFamily = "'Space Grotesk', system-ui, sans-serif";
+    el.style.color = '#e1e2ec';
+
+    el.innerHTML = `
+      <div style="width:100%;max-width:920px;height:90vh;max-height:740px;background:rgba(19, 27, 46, 0.96);border:1px solid #283044;border-radius:1.5rem;display:flex;flex-direction:column;box-shadow:0 24px 64px rgba(0,0,0,0.8);backdrop-filter:blur(16px);overflow:hidden;">
+        
+        <!-- LAB TOP BAR -->
+        <div style="display:flex;justify-content:space-between;align-items:center;padding:1.25rem 2rem;border-bottom:1px solid #283044;background:#0b1326;">
+          <div style="display:flex;align-items:center;gap:0.75rem;">
+            <div style="width:36px;height:36px;background:rgba(56,189,248,0.15);border:1px solid #38bdf8;border-radius:10px;display:flex;align-items:center;justify-content:center;font-size:1.1rem;color:#38bdf8;">
+              🧪
+            </div>
+            <div>
+              <h2 style="margin:0;font-size:1.2rem;font-weight:800;color:#f8fafc;">DSA Learning Lab: Binary Min-Heap Sandbox</h2>
+              <div style="font-size:0.75rem;color:#94a3b8;">Interactive algorithmic tree & array sift visualizer</div>
+            </div>
+          </div>
+          <button id="lab-exit-btn" style="background:#1e293b;border:1px solid #334155;color:#e2e8f0;padding:0.4rem 0.9rem;border-radius:9999px;font-size:0.8rem;font-weight:700;cursor:pointer;">
+            ✕ BACK TO MENU (ESC)
+          </button>
+        </div>
+
+        <!-- LAB CONTENT SPLIT VIEW -->
+        <div style="display:flex;flex:1;overflow:hidden;">
+          
+          <!-- LEFT PANEL: TREE & ARRAY VISUALIZER -->
+          <div style="flex:1.4;padding:1.5rem 2rem;display:flex;flex-direction:column;border-right:1px solid #283044;overflow-y:auto;">
+            
+            <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:1rem;">
+              <span style="font-size:0.8rem;font-weight:700;color:#38bdf8;letter-spacing:0.05em;">BINARY TREE REPRESENTATION</span>
+              <span id="lab-root-badge" style="font-size:0.75rem;background:#065f46;color:#34d399;padding:0.2rem 0.6rem;border-radius:9999px;font-weight:700;">
+                ROOT = ${this.heap[0] ? '#' + this.heap[0].id + ' (' + this.heap[0].val + 'px)' : 'EMPTY'}
+              </span>
+            </div>
+
+            <!-- TREE NODES DISPLAY -->
+            <div id="lab-tree-container" style="flex:1;min-height:220px;background:#0b1326;border:1px solid #283044;border-radius:1rem;display:flex;flex-direction:column;align-items:center;justify-content:space-around;padding:1rem;">
+              <!-- Generated dynamically in updateVisuals() -->
+            </div>
+
+            <!-- ARRAY REGISTER STRIP -->
+            <div style="margin-top:1.25rem;">
+              <div style="font-size:0.75rem;font-weight:700;color:#94a3b8;margin-bottom:0.5rem;letter-spacing:0.05em;">ARRAY STORAGE REGISTER [i] -> 2i+1, 2i+2</div>
+              <div id="lab-array-strip" style="display:flex;gap:0.4rem;overflow-x:auto;padding-bottom:0.5rem;">
+                <!-- Generated dynamically in updateVisuals() -->
+              </div>
+            </div>
+
+          </div>
+
+          <!-- RIGHT PANEL: INTERACTIVE CONTROLS & CHEATSHEET -->
+          <div style="flex:1;background:#060e20;padding:1.5rem;display:flex;flex-direction:column;justify-content:space-between;overflow-y:auto;">
+            
+            <!-- CONTROLS -->
+            <div>
+              <div style="font-size:0.8rem;font-weight:700;color:#f59e0b;letter-spacing:0.05em;margin-bottom:0.75rem;">HEAP OPERATIONS</div>
+              
+              <!-- Insert Item -->
+              <div style="display:flex;gap:0.5rem;margin-bottom:0.75rem;">
+                <input id="lab-val-input" type="number" placeholder="Distance (e.g. 150)" value="175" style="flex:1;background:#0b1326;border:1px solid #283044;border-radius:0.5rem;padding:0.5rem 0.75rem;color:#fff;font-size:0.85rem;outline:none;" />
+                <button id="lab-insert-btn" style="background:#f59e0b;color:#0b1326;border:none;padding:0.5rem 1rem;border-radius:0.5rem;font-weight:800;font-size:0.8rem;cursor:pointer;">
+                  + INSERT
+                </button>
+              </div>
+
+              <!-- Extract Min -->
+              <div style="display:flex;gap:0.5rem;margin-bottom:1.5rem;">
+                <button id="lab-extract-btn" style="flex:1;background:#10b981;color:#06231a;border:none;padding:0.6rem;border-radius:0.5rem;font-weight:800;font-size:0.8rem;cursor:pointer;">
+                  ▼ EXTRACT MIN ROOT
+                </button>
+                <button id="lab-clear-btn" style="background:#283044;color:#cbd5e1;border:1px solid #475569;padding:0.6rem 0.8rem;border-radius:0.5rem;font-weight:700;font-size:0.8rem;cursor:pointer;">
+                  CLEAR
+                </button>
+              </div>
+
+              <!-- TELEMETRY COUNTERS -->
+              <div style="display:grid;grid-template-columns:1fr 1fr;gap:0.5rem;margin-bottom:1.5rem;">
+                <div style="background:#0b1326;border:1px solid #283044;border-radius:0.5rem;padding:0.6rem;text-align:center;">
+                  <div style="font-size:0.65rem;color:#94a3b8;font-weight:700;">TOTAL SWAPS</div>
+                  <div id="lab-swaps-val" style="font-size:1.1rem;font-weight:800;color:#f59e0b;margin-top:0.2rem;">0</div>
+                </div>
+                <div style="background:#0b1326;border:1px solid #283044;border-radius:0.5rem;padding:0.6rem;text-align:center;">
+                  <div style="font-size:0.65rem;color:#94a3b8;font-weight:700;">COMPARISONS</div>
+                  <div id="lab-comps-val" style="font-size:1.1rem;font-weight:800;color:#38bdf8;margin-top:0.2rem;">0</div>
+                </div>
+              </div>
+
+              <!-- COMPLEXITY CHEATSHEET -->
+              <div style="background:#0b1326;border:1px solid #283044;border-radius:0.75rem;padding:0.85rem;">
+                <div style="font-size:0.75rem;font-weight:800;color:#f8fafc;margin-bottom:0.5rem;">Complexity Matrix</div>
+                <div style="display:flex;justify-content:space-between;font-size:0.7rem;color:#94a3b8;padding:0.25rem 0;border-bottom:1px solid #1e293b;">
+                  <span>Extract-Min (Sift-Down)</span>
+                  <span style="color:#10b981;font-weight:700;">O(log N)</span>
+                </div>
+                <div style="display:flex;justify-content:space-between;font-size:0.7rem;color:#94a3b8;padding:0.25rem 0;border-bottom:1px solid #1e293b;">
+                  <span>Insert (Sift-Up)</span>
+                  <span style="color:#10b981;font-weight:700;">O(log N)</span>
+                </div>
+                <div style="display:flex;justify-content:space-between;font-size:0.7rem;color:#94a3b8;padding:0.25rem 0;">
+                  <span>Peek Minimum Root</span>
+                  <span style="color:#38bdf8;font-weight:700;">O(1)</span>
+                </div>
+              </div>
+
+            </div>
+
+            <!-- ACTION CTA -->
+            <button id="lab-play-btn" style="background:#38bdf8;color:#061b2e;border:none;padding:0.75rem;border-radius:9999px;font-weight:800;font-size:0.85rem;cursor:pointer;width:100%;display:flex;align-items:center;justify-content:center;gap:0.4rem;margin-top:1rem;">
+              <span>🎮</span> TEST IN GAME ARENA
+            </button>
+
+          </div>
+
+        </div>
+
+      </div>
+    `;
+
+    this.domContainer = this.add.dom(0, 0, el).setOrigin(0);
+    this.bindEvents(el);
+    this.updateVisuals(el);
+  }
+
+  private bindEvents(root: HTMLElement): void {
+    root.querySelector('#lab-exit-btn')?.addEventListener('click', () => {
+      this.soundMgr.play('click');
+      this.scene.start('MenuScene');
+    });
+
+    root.querySelector('#lab-play-btn')?.addEventListener('click', () => {
+      this.soundMgr.play('click');
+      this.scene.start('LakeScene');
+    });
+
+    root.querySelector('#lab-insert-btn')?.addEventListener('click', () => {
+      const input = root.querySelector('#lab-val-input') as HTMLInputElement;
+      const val = parseInt(input.value, 10) || Math.floor(Math.random() * 400 + 50);
+      this.insertNode(val);
+      this.updateVisuals(root);
+    });
+
+    root.querySelector('#lab-extract-btn')?.addEventListener('click', () => {
+      this.extractMin();
+      this.updateVisuals(root);
+    });
+
+    root.querySelector('#lab-clear-btn')?.addEventListener('click', () => {
+      this.soundMgr.play('click');
+      this.heap = [];
+      this.totalComparisons = 0;
+      this.totalSwaps = 0;
+      this.updateVisuals(root);
+    });
+  }
+
+  private insertNode(val: number): void {
+    const node: HeapNode = { id: this.nextId++, val };
+    this.heap.push(node);
+    this.soundMgr.play('click');
+
+    // Sift-Up
+    let idx = this.heap.length - 1;
+    while (idx > 0) {
+      const parentIdx = Math.floor((idx - 1) / 2);
+      this.totalComparisons++;
+      if (this.heap[idx].val < this.heap[parentIdx].val) {
+        // Swap
+        const temp = this.heap[idx];
+        this.heap[idx] = this.heap[parentIdx];
+        this.heap[parentIdx] = temp;
+        this.totalSwaps++;
+        idx = parentIdx;
+      } else {
+        break;
+      }
+    }
+
+    this.soundMgr.play('sift_swap');
+  }
+
+  private extractMin(): HeapNode | null {
+    if (this.heap.length === 0) return null;
+    this.soundMgr.play('splash');
+    this.soundMgr.play('correct');
+
+    const min = this.heap[0];
+    const last = this.heap.pop()!;
+
+    if (this.heap.length > 0) {
+      this.heap[0] = last;
+      // Sift-Down
+      let idx = 0;
+      const length = this.heap.length;
+      while (true) {
+        let smallest = idx;
+        const left = 2 * idx + 1;
+        const right = 2 * idx + 2;
+
+        if (left < length) {
+          this.totalComparisons++;
+          if (this.heap[left].val < this.heap[smallest].val) {
+            smallest = left;
+          }
+        }
+        if (right < length) {
+          this.totalComparisons++;
+          if (this.heap[right].val < this.heap[smallest].val) {
+            smallest = right;
+          }
+        }
+
+        if (smallest !== idx) {
+          const temp = this.heap[idx];
+          this.heap[idx] = this.heap[smallest];
+          this.heap[smallest] = temp;
+          this.totalSwaps++;
+          idx = smallest;
+        } else {
+          break;
+        }
+      }
+      this.soundMgr.play('sift_swap');
+    }
+
+    return min;
+  }
+
+  private updateVisuals(root: HTMLElement): void {
+    // 1. Root Badge
+    const rootBadge = root.querySelector('#lab-root-badge');
+    if (rootBadge) {
+      rootBadge.textContent = this.heap[0] ? `ROOT = #${this.heap[0].id} (${this.heap[0].val}px)` : 'HEAP EMPTY';
+    }
+
+    // 2. Telemetry Values
+    const swapsEl = root.querySelector('#lab-swaps-val');
+    if (swapsEl) swapsEl.textContent = this.totalSwaps.toString();
+
+    const compsEl = root.querySelector('#lab-comps-val');
+    if (compsEl) compsEl.textContent = this.totalComparisons.toString();
+
+    // 3. Array Strip
+    const arrayStrip = root.querySelector('#lab-array-strip');
+    if (arrayStrip) {
+      if (this.heap.length === 0) {
+        arrayStrip.innerHTML = `<span style="font-size:0.75rem;color:#64748b;">(Empty Array)</span>`;
+      } else {
+        arrayStrip.innerHTML = this.heap.map((n, idx) => `
+          <div style="background:${idx === 0 ? '#065f46' : '#0b1326'};border:1px solid ${idx === 0 ? '#10b981' : '#283044'};border-radius:0.4rem;padding:0.4rem 0.6rem;text-align:center;min-width:44px;">
+            <div style="font-size:0.6rem;color:#94a3b8;">[${idx}]</div>
+            <div style="font-weight:800;color:${idx === 0 ? '#34d399' : '#f8fafc'};font-size:0.8rem;">#${n.id}</div>
+            <div style="font-size:0.65rem;color:#cbd5e1;">${n.val}</div>
+          </div>
+        `).join('');
+      }
+    }
+
+    // 4. Tree Container
+    const treeContainer = root.querySelector('#lab-tree-container');
+    if (treeContainer) {
+      if (this.heap.length === 0) {
+        treeContainer.innerHTML = `<div style="color:#64748b;font-size:0.85rem;">Heap is empty. Add a node using [+ INSERT]</div>`;
+      } else {
+        // Render 3 levels of tree hierarchy
+        const level0 = this.heap.slice(0, 1);
+        const level1 = this.heap.slice(1, 3);
+        const level2 = this.heap.slice(3, 7);
+
+        treeContainer.innerHTML = `
+          <!-- LEVEL 0: ROOT -->
+          <div style="display:flex;justify-content:center;width:100%;">
+            ${level0.map(n => `
+              <div style="background:#065f46;border:2px solid #34d399;border-radius:9999px;width:56px;height:56px;display:flex;flex-direction:column;align-items:center;justify-content:center;box-shadow:0 0 16px rgba(16,185,129,0.3);">
+                <div style="font-size:0.6rem;color:#a7f3d0;font-weight:700;">#${n.id}</div>
+                <div style="font-size:0.8rem;color:#fff;font-weight:900;">${n.val}</div>
+              </div>
+            `).join('')}
+          </div>
+
+          <!-- LEVEL 1: CHILDREN -->
+          <div style="display:flex;justify-content:space-around;width:80%;">
+            ${level1.map(n => `
+              <div style="background:#131b2e;border:1.5px solid #38bdf8;border-radius:9999px;width:48px;height:48px;display:flex;flex-direction:column;align-items:center;justify-content:center;">
+                <div style="font-size:0.55rem;color:#94a3b8;font-weight:700;">#${n.id}</div>
+                <div style="font-size:0.75rem;color:#fff;font-weight:800;">${n.val}</div>
+              </div>
+            `).join('')}
+          </div>
+
+          <!-- LEVEL 2: LEAVES -->
+          <div style="display:flex;justify-content:space-between;width:95%;">
+            ${level2.map(n => `
+              <div style="background:#0b1326;border:1px solid #475569;border-radius:9999px;width:40px;height:40px;display:flex;flex-direction:column;align-items:center;justify-content:center;">
+                <div style="font-size:0.5rem;color:#64748b;font-weight:700;">#${n.id}</div>
+                <div style="font-size:0.7rem;color:#cbd5e1;font-weight:700;">${n.val}</div>
+              </div>
+            `).join('')}
+          </div>
+        `;
+      }
+    }
+  }
+
+  private setupKeyboardInput(): void {
+    this.input.keyboard?.on('keydown-ESC', () => {
+      this.soundMgr.play('click');
+      this.scene.start('MenuScene');
+    });
+
+    this.input.keyboard?.on('keydown-M', () => {
+      this.soundMgr.toggleMute();
+    });
+
+    this.input.keyboard?.on('keydown-SPACE', () => {
+      this.extractMin();
+      const root = this.domContainer.node as HTMLElement;
+      this.updateVisuals(root);
+    });
+  }
+
+  shutdown(): void {
+    this.domContainer?.destroy();
+    this.backgroundGraphics?.destroy();
+  }
+}
+
+})();
+</script>
+</div>
+<!-- STITCH_THREEJS_END:ANIMATION_30 -->
+</body>
+</html>

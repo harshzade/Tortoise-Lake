@@ -1,0 +1,679 @@
+<!DOCTYPE html>
+
+<html lang="en">
+<head>
+<meta charset="utf-8"/>
+<meta content="width=device-width,initial-scale=1.0" name="viewport"/>
+<script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+<style>
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+    html, body {
+      width: 100%;
+      height: 100%;
+      overflow: hidden;
+      background: #000;
+    }
+  </style>
+</head>
+<body>
+<!-- STITCH_THREEJS_START:ANIMATION_15 class="fixed inset-0 w-full h-full bg-transparent" -->
+<div class="fixed inset-0 w-full h-full bg-transparent" style="display:block;">
+<script src="https://ajax.googleapis.com/ajax/libs/threejs/r125/three.min.js"></script>
+<div id="threejs-container-ANIMATION_15" style="width:100%;height:100%"></div>
+<script>
+(function() {
+  const container = document.getElementById('threejs-container-ANIMATION_15');
+  const devicePixelRatio = window.devicePixelRatio || 1;
+  /**
+ * Tortoise Lake - DSA Adventure
+ * MinHeapDomWrapper.ts
+ *
+ * Production-ready TypeScript DOM wrapper for Phaser 3.
+ * Manages the Min-Heap State Inspector, Binary Tree Visualizer,
+ * Array Memory Register, and Algorithmic Telemetry counters.
+ */
+
+export interface HeapNode {
+  id: number;
+  distance: number;
+  isRoot?: boolean;
+  isShielded?: boolean;
+  highlightState?: 'active' | 'target' | 'normal';
+}
+
+export interface HeapTelemetry {
+  inserts: number;
+  extracts: number;
+  compares: number;
+  swaps: number;
+}
+
+export interface MinHeapPanelConfig {
+  x?: number;
+  y?: number;
+  onTabChange?: (tab: 'tree' | 'array' | 'log') => void;
+  onInspectNode?: (node: HeapNode) => void;
+}
+
+export class MinHeapDomWrapper {
+  private scene: Phaser.Scene;
+  private domElement: Phaser.GameObjects.DOMElement;
+  private rootElement: HTMLElement;
+  private currentTab: 'tree' | 'array' | 'log' = 'tree';
+
+  constructor(scene: Phaser.Scene, config: MinHeapPanelConfig = {}) {
+    this.scene = scene;
+    const posX = config.x ?? 1030;
+    const posY = config.y ?? 360;
+
+    // Create Phaser DOM element from HTML template
+    this.domElement = this.scene.add.dom(posX, posY).createFromHTML(this.getTemplateHTML());
+    this.rootElement = this.domElement.node as HTMLElement;
+
+    // Ensure CSS styles are injected
+    MinHeapDomWrapper.injectStyles();
+
+    // Bind event listeners
+    this.bindEvents(config);
+  }
+
+  /**
+   * Updates the live heap state, re-rendering the tree graph, array buffer, and counters.
+   */
+  public updateState(
+    heapNodes: HeapNode[],
+    telemetry: HeapTelemetry,
+    explanation?: { currentRootId: number; minDistance: number; stepText: string }
+  ): void {
+    this.renderTree(heapNodes);
+    this.renderArray(heapNodes);
+    this.updateTelemetry(telemetry);
+
+    if (explanation) {
+      this.updateExplanation(explanation);
+    }
+  }
+
+  /**
+   * Highlights specific nodes undergoing comparison or sift operations.
+   */
+  public highlightSift(sourceNodeId: number, targetParentId: number): void {
+    const allNodes = this.rootElement.querySelectorAll('.heap-tree-node');
+    allNodes.forEach((nodeEl) => {
+      const el = nodeEl as HTMLElement;
+      const id = Number(el.dataset.nodeId);
+      el.classList.remove('sifting', 'target');
+      if (id === sourceNodeId) el.classList.add('sifting');
+      if (id === targetParentId) el.classList.add('target');
+    });
+  }
+
+  /**
+   * Destroys the DOM wrapper cleanly when scene shuts down.
+   */
+  public destroy(): void {
+    if (this.domElement) {
+      this.domElement.destroy();
+    }
+  }
+
+  // ================= Private Rendering Methods =================
+
+  private renderTree(nodes: HeapNode[]): void {
+    const treeContainer = this.rootElement.querySelector('#heap-tree-canvas') as HTMLElement;
+    if (!treeContainer) return;
+
+    if (nodes.length === 0) {
+      treeContainer.innerHTML = `<div class="empty-state">Heap is currently empty (0 nodes)</div>`;
+      return;
+    }
+
+    // Binary tree node layout coordinates (relative inside SVG view)
+    const positions = [
+      { x: 190, y: 55 },  // index 0 (Root)
+      { x: 105, y: 155 }, // index 1 (Left)
+      { x: 275, y: 155 }, // index 2 (Right)
+      { x: 60,  y: 240 }, // index 3
+      { x: 145, y: 240 }, // index 4
+      { x: 235, y: 240 }, // index 5
+      { x: 320, y: 240 }, // index 6
+    ];
+
+    let svgLines = '';
+    let nodesHtml = '';
+
+    nodes.forEach((node, i) => {
+      if (i >= positions.length) return;
+      const pos = positions[i];
+
+      // Draw branch connector to parent
+      if (i > 0) {
+        const parentIdx = Math.floor((i - 1) / 2);
+        const parentPos = positions[parentIdx];
+        svgLines += `<line x1="${parentPos.x}" y1="${parentPos.y}" x2="${pos.x}" y2="${pos.y}" class="tree-branch" />`;
+      }
+
+      const isRoot = i === 0;
+      const indexFormula = isRoot ? 'i=0' : (i % 2 === 1 ? `2i+1 (i=${i})` : `2i+2 (i=${i})`);
+      const nodeClass = isRoot ? 'tree-node root-node' : 'tree-node child-node';
+
+      nodesHtml += `
+        <div class="heap-tree-node ${nodeClass}" data-node-id="${node.id}" style="left: ${pos.x}px; top: ${pos.y}px;">
+          <span class="node-idx-badge">${indexFormula}</span>
+          <div class="node-circle">
+            <span class="node-id">#${node.id}</span>
+            <span class="node-val">${node.distance}px</span>
+          </div>
+          ${isRoot ? '<span class="root-tag">ROOT [MIN]</span>' : ''}
+        </div>
+      `;
+    });
+
+    treeContainer.innerHTML = `
+      <svg class="tree-svg-layer" viewBox="0 0 380 290">
+        ${svgLines}
+      </svg>
+      <div class="tree-html-layer">
+        ${nodesHtml}
+      </div>
+    `;
+  }
+
+  private renderArray(nodes: HeapNode[]): void {
+    const arrayContainer = this.rootElement.querySelector('#heap-array-slots') as HTMLElement;
+    if (!arrayContainer) return;
+
+    arrayContainer.innerHTML = nodes.map((node, i) => {
+      const isRoot = i === 0;
+      const roleBadge = isRoot ? '[0] ROOT' : `[${i}] ${i % 2 === 1 ? 'L-CHILD' : 'R-CHILD'}`;
+      return `
+        <div class="array-slot ${isRoot ? 'array-slot-root' : ''}" data-idx="${i}">
+          <div class="array-slot-header">${roleBadge}</div>
+          <div class="array-slot-id">#${node.id}</div>
+          <div class="array-slot-dist">${node.distance}px</div>
+          <div class="array-slot-index">[${i}]</div>
+        </div>
+      `;
+    }).join('');
+  }
+
+  private updateTelemetry(telemetry: HeapTelemetry): void {
+    const ins = this.rootElement.querySelector('#tel-inserts');
+    const ext = this.rootElement.querySelector('#tel-extracts');
+    const cmp = this.rootElement.querySelector('#tel-compares');
+    const swp = this.rootElement.querySelector('#tel-swaps');
+
+    if (ins) ins.textContent = String(telemetry.inserts);
+    if (ext) ext.textContent = String(telemetry.extracts);
+    if (cmp) cmp.textContent = String(telemetry.compares);
+    if (swp) swp.textContent = String(telemetry.swaps);
+  }
+
+  private updateExplanation(explanation: { currentRootId: number; minDistance: number; stepText: string }): void {
+    const el = this.rootElement.querySelector('#heap-explanation-text');
+    if (el) {
+      el.innerHTML = `
+        Current root is <strong class="text-teal">Node #${explanation.currentRootId}</strong> 
+        (min distance: <strong>${explanation.minDistance}px</strong>). 
+        ${explanation.stepText}
+      `;
+    }
+  }
+
+  private bindEvents(config: MinHeapPanelConfig): void {
+    const tabButtons = this.rootElement.querySelectorAll('.heap-tab-btn');
+    tabButtons.forEach((btn) => {
+      btn.addEventListener('click', (e) => {
+        const target = e.currentTarget as HTMLElement;
+        const tab = target.dataset.tab as 'tree' | 'array' | 'log';
+        this.switchTab(tab);
+        if (config.onTabChange) config.onTabChange(tab);
+      });
+    });
+
+    this.rootElement.addEventListener('click', (e) => {
+      const nodeEl = (e.target as HTMLElement).closest('.heap-tree-node') as HTMLElement;
+      if (nodeEl && config.onInspectNode) {
+        const id = Number(nodeEl.dataset.nodeId);
+        config.onInspectNode({ id, distance: 0 });
+      }
+    });
+  }
+
+  private switchTab(tab: 'tree' | 'array' | 'log'): void {
+    this.currentTab = tab;
+    const tabButtons = this.rootElement.querySelectorAll('.heap-tab-btn');
+    tabButtons.forEach((btn) => {
+      const active = (btn as HTMLElement).dataset.tab === tab;
+      btn.classList.toggle('active', active);
+    });
+
+    const treeView = this.rootElement.querySelector('#heap-tree-view') as HTMLElement;
+    const arrayView = this.rootElement.querySelector('#heap-array-view') as HTMLElement;
+
+    if (tab === 'tree') {
+      if (treeView) treeView.style.display = 'block';
+      if (arrayView) arrayView.style.display = 'none';
+    } else if (tab === 'array') {
+      if (treeView) treeView.style.display = 'none';
+      if (arrayView) arrayView.style.display = 'block';
+    }
+  }
+
+  // ================= HTML & CSS Injections =================
+
+  private getTemplateHTML(): string {
+    return `
+      <div id="tortoise-minheap-panel" class="heap-panel-root">
+        <!-- Header -->
+        <div class="heap-header">
+          <div class="heap-title-group">
+            <span class="heap-icon">⑂</span>
+            <h3 class="heap-title">Min-Heap State</h3>
+          </div>
+          <div class="heap-tabs">
+            <button class="heap-tab-btn active" data-tab="tree">Tree</button>
+            <button class="heap-tab-btn" data-tab="array">Array</button>
+            <button class="heap-tab-btn" data-tab="log">Log</button>
+          </div>
+        </div>
+
+        <!-- Binary Tree Graph View -->
+        <div id="heap-tree-view" class="heap-view-body">
+          <div id="heap-tree-canvas" class="heap-tree-canvas"></div>
+          <div class="tree-legend">
+            <span><i class="legend-dot root-dot"></i> Root (Min)</span>
+            <span><i class="legend-dot normal-dot"></i> Node</span>
+            <span><i class="legend-dot swap-dot"></i> Sift Target</span>
+          </div>
+        </div>
+
+        <!-- Continuous Array Buffer View -->
+        <div id="heap-array-view" class="heap-view-body" style="display: none;">
+          <div class="array-view-label">Sequential Memory Buffer (Zero-Indexed Register):</div>
+          <div id="heap-array-slots" class="heap-array-slots"></div>
+        </div>
+
+        <!-- Telemetry Metrics Counters -->
+        <div class="heap-telemetry-grid">
+          <div class="telemetry-card">
+            <div class="tel-label">INSERTS</div>
+            <div id="tel-inserts" class="tel-value text-teal">0</div>
+          </div>
+          <div class="telemetry-card">
+            <div class="tel-label">EXTRACTS (POP)</div>
+            <div id="tel-extracts" class="tel-value text-amber">0</div>
+          </div>
+          <div class="telemetry-card">
+            <div class="tel-label">COMPARES</div>
+            <div id="tel-compares" class="tel-value text-sky">0</div>
+          </div>
+          <div class="telemetry-card">
+            <div class="tel-label">SWAPS (SIFT)</div>
+            <div id="tel-swaps" class="tel-value text-emerald">0</div>
+          </div>
+        </div>
+
+        <!-- Big-O Complexity Badges -->
+        <div class="complexity-row">
+          <div class="complexity-pill">TIME COMPLEXITY: <strong>O(log N)</strong></div>
+          <div class="complexity-pill">SPACE: <strong>O(N)</strong></div>
+        </div>
+
+        <!-- Algorithmic Step Explainer -->
+        <div class="explanation-box">
+          <div class="explanation-header">
+            <span class="exp-icon">⚡</span>
+            <span>ALGORITHMIC STEP EXPLAIN</span>
+          </div>
+          <div id="heap-explanation-text" class="explanation-body">
+            Min-Heap invariant: A[parent(i)] ≤ A[i]. Root maintains lowest Euclidean distance to Hunter.
+          </div>
+        </div>
+      </div>
+    `;
+  }
+
+  private static injectStyles(): void {
+    if (document.getElementById('tortoise-minheap-styles')) return;
+
+    const styleEl = document.createElement('style');
+    styleEl.id = 'tortoise-minheap-styles';
+    styleEl.innerHTML = `
+      .heap-panel-root {
+        width: 440px;
+        background: #0e1726;
+        border: 1px solid rgba(49, 57, 77, 0.7);
+        border-radius: 14px;
+        padding: 16px;
+        color: #e2e8f0;
+        font-family: 'Space Grotesk', ui-sans-serif, system-ui, sans-serif;
+        box-shadow: 0 10px 25px -5px rgba(0, 0, 0, 0.6), 0 0 15px rgba(20, 184, 166, 0.08);
+        user-select: none;
+        pointer-events: auto;
+      }
+
+      .heap-header {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        margin-bottom: 12px;
+      }
+
+      .heap-title-group {
+        display: flex;
+        align-items: center;
+        gap: 8px;
+      }
+
+      .heap-icon {
+        color: #14b8a6;
+        font-size: 18px;
+        font-weight: bold;
+      }
+
+      .heap-title {
+        margin: 0;
+        font-size: 16px;
+        font-weight: 700;
+        letter-spacing: 0.02em;
+        color: #f8fafc;
+      }
+
+      .heap-tabs {
+        display: flex;
+        background: #060e20;
+        padding: 2px;
+        border-radius: 6px;
+        border: 1px solid #1e293b;
+      }
+
+      .heap-tab-btn {
+        background: transparent;
+        border: none;
+        color: #94a3b8;
+        font-size: 12px;
+        font-weight: 600;
+        padding: 4px 10px;
+        border-radius: 4px;
+        cursor: pointer;
+        transition: all 0.15s ease;
+      }
+
+      .heap-tab-btn.active {
+        background: #f59e0b;
+        color: #0b1326;
+        font-weight: 700;
+      }
+
+      .heap-view-body {
+        background: #060e20;
+        border: 1px solid #131b2e;
+        border-radius: 10px;
+        padding: 12px;
+        margin-bottom: 12px;
+        min-height: 290px;
+        position: relative;
+        overflow: hidden;
+      }
+
+      .heap-tree-canvas {
+        position: relative;
+        width: 100%;
+        height: 250px;
+      }
+
+      .tree-svg-layer {
+        position: absolute;
+        inset: 0;
+        width: 100%;
+        height: 100%;
+      }
+
+      .tree-branch {
+        stroke: #1e293b;
+        stroke-width: 2.5;
+        stroke-dasharray: 4;
+      }
+
+      .tree-html-layer {
+        position: absolute;
+        inset: 0;
+      }
+
+      .heap-tree-node {
+        position: absolute;
+        transform: translate(-50%, -50%);
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        cursor: pointer;
+        transition: transform 0.2s cubic-bezier(0.34, 1.56, 0.64, 1);
+      }
+
+      .heap-tree-node:hover {
+        transform: translate(-50%, -50%) scale(1.1);
+      }
+
+      .node-circle {
+        width: 48px;
+        height: 48px;
+        border-radius: 50%;
+        background: #131b2e;
+        border: 2px solid #38bdf8;
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        justify-content: center;
+        box-shadow: 0 4px 12px rgba(0, 0, 0, 0.5);
+      }
+
+      .root-node .node-circle {
+        width: 54px;
+        height: 54px;
+        background: radial-gradient(circle, #0f766e 0%, #115e59 100%);
+        border-color: #14b8a6;
+        box-shadow: 0 0 16px rgba(20, 184, 166, 0.4);
+      }
+
+      .heap-tree-node.sifting .node-circle {
+        border-color: #f59e0b;
+        background: #78350f;
+        animation: pulse 1s infinite alternate;
+      }
+
+      .node-id {
+        font-size: 13px;
+        font-weight: 700;
+        color: #f8fafc;
+      }
+
+      .node-val {
+        font-size: 10px;
+        color: #94a3b8;
+        font-family: monospace;
+      }
+
+      .node-idx-badge {
+        font-size: 9px;
+        color: #64748b;
+        font-family: monospace;
+        margin-bottom: 2px;
+      }
+
+      .root-tag {
+        font-size: 8px;
+        background: #14b8a6;
+        color: #0b1326;
+        font-weight: 800;
+        padding: 1px 4px;
+        border-radius: 4px;
+        margin-top: 2px;
+      }
+
+      .tree-legend {
+        display: flex;
+        justify-content: center;
+        gap: 16px;
+        font-size: 11px;
+        color: #94a3b8;
+        margin-top: 8px;
+      }
+
+      .legend-dot {
+        display: inline-block;
+        width: 8px;
+        height: 8px;
+        border-radius: 50%;
+        margin-right: 4px;
+      }
+      .root-dot { background: #14b8a6; }
+      .normal-dot { background: #38bdf8; }
+      .swap-dot { background: #f59e0b; }
+
+      .array-view-label {
+        font-size: 11px;
+        color: #94a3b8;
+        margin-bottom: 10px;
+      }
+
+      .heap-array-slots {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 6px;
+      }
+
+      .array-slot {
+        flex: 1 1 calc(25% - 6px);
+        min-width: 80px;
+        background: #131b2e;
+        border: 1px solid #1e293b;
+        border-radius: 6px;
+        padding: 8px 6px;
+        text-align: center;
+      }
+
+      .array-slot-root {
+        border-color: #14b8a6;
+        background: rgba(20, 184, 166, 0.1);
+      }
+
+      .array-slot-header {
+        font-size: 9px;
+        color: #94a3b8;
+        font-weight: 700;
+      }
+
+      .array-slot-id {
+        font-size: 15px;
+        font-weight: 800;
+        color: #f8fafc;
+        margin: 2px 0;
+      }
+
+      .array-slot-dist {
+        font-size: 11px;
+        color: #38bdf8;
+        font-family: monospace;
+      }
+
+      .array-slot-index {
+        font-size: 9px;
+        color: #64748b;
+        margin-top: 2px;
+      }
+
+      .heap-telemetry-grid {
+        display: grid;
+        grid-template-columns: repeat(4, 1fr);
+        gap: 6px;
+        margin-bottom: 10px;
+      }
+
+      .telemetry-card {
+        background: #060e20;
+        border: 1px solid #131b2e;
+        border-radius: 6px;
+        padding: 6px 4px;
+        text-align: center;
+      }
+
+      .tel-label {
+        font-size: 8px;
+        font-weight: 700;
+        color: #64748b;
+        margin-bottom: 2px;
+      }
+
+      .tel-value {
+        font-size: 16px;
+        font-weight: 800;
+        font-family: monospace;
+      }
+
+      .complexity-row {
+        display: flex;
+        gap: 6px;
+        margin-bottom: 10px;
+      }
+
+      .complexity-pill {
+        flex: 1;
+        background: #060e20;
+        border: 1px solid #1e293b;
+        border-radius: 6px;
+        font-size: 10px;
+        color: #94a3b8;
+        padding: 5px 8px;
+        text-align: center;
+      }
+
+      .complexity-pill strong {
+        color: #f59e0b;
+      }
+
+      .explanation-box {
+        background: rgba(19, 27, 46, 0.7);
+        border: 1px solid #1e293b;
+        border-radius: 8px;
+        padding: 10px;
+      }
+
+      .explanation-header {
+        display: flex;
+        align-items: center;
+        gap: 6px;
+        font-size: 10px;
+        font-weight: 700;
+        color: #14b8a6;
+        margin-bottom: 4px;
+        letter-spacing: 0.05em;
+      }
+
+      .explanation-body {
+        font-size: 11px;
+        color: #cbd5e1;
+        line-height: 1.4;
+      }
+
+      .text-teal { color: #14b8a6; }
+      .text-amber { color: #f59e0b; }
+      .text-sky { color: #38bdf8; }
+      .text-emerald { color: #10b981; }
+
+      @keyframes pulse {
+        from { transform: scale(1); }
+        to { transform: scale(1.08); }
+      }
+    `;
+
+    document.head.appendChild(styleEl);
+  }
+}
+
+})();
+</script>
+</div>
+<!-- STITCH_THREEJS_END:ANIMATION_15 -->
+</body>
+</html>

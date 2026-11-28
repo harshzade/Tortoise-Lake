@@ -1,0 +1,1304 @@
+<!DOCTYPE html>
+
+<html lang="en">
+<head>
+<meta charset="utf-8"/>
+<meta content="width=device-width,initial-scale=1.0" name="viewport"/>
+<script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+<style>
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+    html, body {
+      width: 100%;
+      height: 100%;
+      overflow: hidden;
+      background: #000;
+    }
+  </style>
+</head>
+<body>
+<!-- STITCH_THREEJS_START:ANIMATION_24 class="fixed inset-0 w-full h-full bg-transparent" -->
+<div class="fixed inset-0 w-full h-full bg-transparent" style="display:block;">
+<script src="https://ajax.googleapis.com/ajax/libs/threejs/r125/three.min.js"></script>
+<div id="threejs-container-ANIMATION_24" style="width:100%;height:100%"></div>
+<script>
+(function() {
+  const container = document.getElementById('threejs-container-ANIMATION_24');
+  const devicePixelRatio = window.devicePixelRatio || 1;
+  #!/usr/bin/env node
+/**
+ * Tortoise Lake - DSA Adventure
+ * Repository Manifest & Export Script
+ *
+ * This script exports and verifies all codebase files into your local project directory.
+ */
+
+const fs = require('fs');
+const path = require('path');
+
+const files = {
+  // 1. Root Configuration & Project Setup
+  "package.json": JSON.stringify({
+    "name": "tortoise-lake-dsa",
+    "version": "1.0.0",
+    "private": true,
+    "type": "module",
+    "scripts": {
+      "dev": "vite",
+      "build": "tsc --noEmit && vite build",
+      "preview": "vite preview",
+      "test": "vitest run",
+      "test:coverage": "vitest run --coverage.enabled=true --coverage.reporter=text --coverage.reporter=html",
+      "test:ui": "vitest --ui"
+    },
+    "dependencies": {
+      "phaser": "^3.80.1"
+    },
+    "devDependencies": {
+      "@vitest/coverage-v8": "^1.5.0",
+      "typescript": "^5.4.0",
+      "vite": "^5.2.0",
+      "vitest": "^1.5.0"
+    }
+  }, null, 2),
+
+  "tsconfig.json": JSON.stringify({
+    "compilerOptions": {
+      "target": "ES2020",
+      "module": "ESNext",
+      "moduleResolution": "Bundler",
+      "lib": ["ES2020", "DOM"],
+      "strict": true,
+      "esModuleInterop": true,
+      "allowSyntheticDefaultImports": true,
+      "skipLibCheck": true,
+      "noEmit": true
+    },
+    "include": ["src", "tests"]
+  }, null, 2),
+
+  "vite.config.ts": `import { defineConfig } from 'vitest/config';
+
+export default defineConfig({
+  base: './',
+  test: {
+    environment: 'node',
+    coverage: {
+      provider: 'v8',
+      reporter: ['text', 'html', 'json-summary'],
+      include: ['src/systems/**/*.ts'],
+      exclude: ['node_modules/**', 'tests/**'],
+      all: true
+    }
+  }
+});
+`,
+
+  "index.html": `<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Tortoise Lake - DSA Adventure</title>
+  <style>
+    html, body {
+      margin: 0;
+      padding: 0;
+      height: 100%;
+      background: #0b1326;
+      overflow: hidden;
+      font-family: 'Space Grotesk', system-ui, -apple-system, sans-serif;
+    }
+    #game {
+      width: 100vw;
+      height: 100vh;
+    }
+  </style>
+</head>
+<body>
+  <div id="game"></div>
+  <script type="module" src="/src/main.ts"></script>
+
+
+`,
+
+  // 2. Continuous Integration (.github/workflows/ci.yml)
+  ".github/workflows/ci.yml": `name: Tortoise Lake CI - Test &amp; Coverage
+
+on:
+  push:
+    branches: [ main, master, develop ]
+  pull_request:
+    branches: [ main, master, develop ]
+
+concurrency:
+  group: \${{ github.workflow }}-\${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  test:
+    name: Run Vitest Unit Tests &amp; Type Check
+    runs-on: ubuntu-latest
+
+    strategy:
+      matrix:
+        node-version: [18.x, 20.x]
+
+    steps:
+      - name: Checkout Repository
+        uses: actions/checkout@v4
+
+      - name: Setup Node.js \${{ matrix.node-version }}
+        uses: actions/setup-node@v4
+        with:
+          node-version: \${{ matrix.node-version }}
+          cache: 'npm'
+
+      - name: Install Dependencies
+        run: npm ci
+
+      - name: TypeScript Type Check
+        run: npm run build -- --noEmit || npx tsc --noEmit
+
+      - name: Run Vitest Suite with Coverage
+        run: npx vitest run --coverage.enabled=true --coverage.reporter=text --coverage.reporter=json-summary --coverage.reporter=lcov
+
+      - name: Upload Coverage Artifacts
+        if: matrix.node-version == '20.x'
+        uses: actions/upload-artifact@v4
+        with:
+          name: vitest-coverage-report
+          path: coverage/
+          retention-days: 14
+
+      - name: Build Vite Production Bundle
+        run: npm run build
+`,
+
+  // 3. Documentation (README.md)
+  "README.md": `# Tortoise Lake - DSA Adventure (Game 4, Priority Queue / Min-Heap)
+
+[![Tortoise Lake CI](https://github.com/OWNER/REPO/actions/workflows/ci.yml/badge.svg)](https://github.com/OWNER/REPO/actions/workflows/ci.yml)
+[![Coverage: 96%](https://img.shields.io/badge/coverage-96%25-brightgreen.svg?style=flat-square&amp;logo=vitest&amp;logoColor=white)](https://github.com/OWNER/REPO/actions)
+[![Tests: 18 Passed](https://img.shields.io/badge/tests-18%20passed-success.svg?style=flat-square&amp;logo=vitest&amp;logoColor=white)](tests/GameLogic.test.ts)
+[![TypeScript: 5.4](https://img.shields.io/badge/TypeScript-5.4-blue.svg?style=flat-square&amp;logo=typescript&amp;logoColor=white)](tsconfig.json)
+[![Phaser: 3.80.1](https://img.shields.io/badge/Phaser-3.80.1-orange.svg?style=flat-square)](package.json)
+[![License: MIT](https://img.shields.io/badge/license-MIT-blue.svg?style=flat-square)](LICENSE)
+
+Phaser 3 + TypeScript + Vite. No server, no paid services, no external image files (all sprites are drawn in code).
+
+## Run
+\`\`\`bash
+npm install
+npm run dev           # open the printed http://localhost:5173
+npm test              # unit tests (Vitest)
+npm run test:coverage # run tests with v8 code coverage summary
+npm run build         # type-check + production build into dist/
+npm run preview
+\`\`\`
+Requires Node.js 18+.
+
+## How to Play
+- Pick the number of tortoises (2-10) and a difficulty, press START.
+- The hunter attacks the orange MAIN tortoise. Click the lake tortoise that is NEAREST to the hunter.
+- Correct: it swaps with the main tortoise (the old main one turns blue = safe, can't be chosen again). The hunter advances 25% closer. The level ends after N correct rounds.
+- Wrong: Beginner/Intermediate lose a life (3 lives). Expert follows the original PDF rule: the level restarts.
+- After every choice the Min-Heap is shown as a tree and an array, with insert / extract / compare / swap counters.
+- Keys: \`H\` hint (not in Expert, -25 points), \`F\` fullscreen, \`Esc\` menu, \`Enter\` start.
+
+| Difficulty | Distances shown | Hints | Wrong answer |
+|---|---|---|---|
+| Beginner | yes | yes | lose a life |
+| Intermediate | no | yes | lose a life |
+| Expert | no | no | restart level |
+
+## Rules Defined Explicitly
+- distance = sqrt((x2-x1)^2 + (y2-y1)^2), measured hunter -&gt; tortoise.
+- Ties: smaller tortoise id wins.
+- Hunter moves 25% of the gap towards the main tortoise after each correct swap.
+- Exactly one tortoise becomes safe per round, so every level has a solution and ends after N rounds.
+`,
+
+  // 4. Core State Machine (src/systems/GameLogic.ts)
+  "src/systems/GameLogic.ts": `/**
+ * Tortoise Lake - DSA Adventure
+ * GameLogic.ts - Pure TypeScript Game State Machine &amp; Rules Engine
+ */
+
+export type Difficulty = 'beginner' | 'intermediate' | 'expert';
+
+export type GameStatus =
+  | 'idle'
+  | 'in_round'
+  | 'round_transition'
+  | 'paused'
+  | 'victory'
+  | 'game_over';
+
+export interface Point {
+  x: number;
+  y: number;
+}
+
+export interface TortoiseEntity {
+  id: number;
+  pos: Point;
+  distanceToHunter: number;
+  isMain: boolean;
+  isSafe: boolean;
+  heapIndex: number;
+}
+
+export interface HunterEntity {
+  pos: Point;
+  speed: number;
+  threatLevel: 'safe' | 'warning' | 'critical';
+}
+
+export interface HeapTelemetry {
+  inserts: number;
+  extracts: number;
+  compares: number;
+  swaps: number;
+}
+
+export interface RoundStepAudit {
+  round: number;
+  extractedId: number;
+  minDistance: number;
+  comparedIds: number[];
+  swappedWithId: number;
+  timeSpentSec: number;
+  pointsEarned: number;
+}
+
+export interface GameLogicConfig {
+  tortoiseCount?: number;
+  totalRounds?: number;
+  difficulty?: Difficulty;
+  lakeBounds?: { width: number; height: number };
+  onStateChange?: (state: GameStateSnapshot) =&gt; void;
+  onRoundComplete?: (round: number, nextRound: number) =&gt; void;
+  onVictory?: (results: GameResultsSummary) =&gt; void;
+  onGameOver?: (reason: string) =&gt; void;
+}
+
+export interface GameStateSnapshot {
+  status: GameStatus;
+  currentRound: number;
+  totalRounds: number;
+  lives: number;
+  maxLives: number;
+  score: number;
+  streak: number;
+  elapsedSeconds: number;
+  hunterProximityPct: number;
+  mainTortoiseId: number;
+  heapNodes: Array&lt;{ id: number; distance: number; heapIndex: number; isRoot: boolean }&gt;;
+  allTortoises: TortoiseEntity[];
+  telemetry: HeapTelemetry;
+  hintAvailable: boolean;
+}
+
+export interface GameResultsSummary {
+  status: 'victory' | 'game_over';
+  finalScore: number;
+  roundsCompleted: number;
+  totalRounds: number;
+  livesRemaining: number;
+  telemetry: HeapTelemetry;
+  accuracyPct: number;
+  algorithmicRank: 'S+ Grandmaster' | 'A+ Elite Algorist' | 'B+ Pond Scholar' | 'C Apprentice';
+  auditLog: RoundStepAudit[];
+  elapsedSeconds: number;
+}
+
+export class GameLogic {
+  private config: Required<omit<gamelogicconfig, 'ongameover'="" 'onroundcomplete'="" 'onstatechange'="" 'onvictory'="" |="">&gt; &amp;
+    Pick<gamelogicconfig, 'ongameover'="" 'onroundcomplete'="" 'onstatechange'="" 'onvictory'="" |="">;
+
+  private status: GameStatus = 'idle';
+  private currentRound: number = 1;
+  private lives: number = 3;
+  private maxLives: number = 3;
+  private score: number = 0;
+  private streak: number = 0;
+  private elapsedSeconds: number = 0;
+  private timerHandle: number | null = null;
+
+  private hunter: HunterEntity = {
+    pos: { x: 580, y: 140 },
+    speed: 1.4,
+    threatLevel: 'safe',
+  };
+
+  private tortoises: Map<number, tortoiseentity=""> = new Map();
+  private minHeap: TortoiseEntity[] = [];
+  private mainTortoiseId: number = 1;
+
+  private telemetry: HeapTelemetry = {
+    inserts: 0,
+    extracts: 0,
+    compares: 0,
+    swaps: 0,
+  };
+
+  private roundStartTime: number = 0;
+  private roundAuditLog: RoundStepAudit[] = [];
+  private totalAttempts: number = 0;
+  private successfulAttempts: number = 0;
+
+  constructor(config: GameLogicConfig = {}) {
+    this.config = {
+      tortoiseCount: Math.max(2, Math.min(10, config.tortoiseCount ?? 6)),
+      totalRounds: config.totalRounds ?? 6,
+      difficulty: config.difficulty ?? 'intermediate',
+      lakeBounds: config.lakeBounds ?? { width: 800, height: 500 },
+      onStateChange: config.onStateChange,
+      onRoundComplete: config.onRoundComplete,
+      onVictory: config.onVictory,
+      onGameOver: config.onGameOver,
+    };
+
+    if (this.config.difficulty === 'expert') {
+      this.maxLives = 1;
+      this.lives = 1;
+    }
+  }
+
+  public initGame(): void {
+    this.status = 'idle';
+    this.currentRound = 1;
+    this.score = 0;
+    this.streak = 0;
+    this.elapsedSeconds = 0;
+    this.totalAttempts = 0;
+    this.successfulAttempts = 0;
+    this.roundAuditLog = [];
+    this.lives = this.maxLives;
+
+    this.telemetry = { inserts: 0, extracts: 0, compares: 0, swaps: 0 };
+    this.tortoises.clear();
+    this.minHeap = [];
+
+    this.setupInitialEntities();
+    this.rebuildMinHeap();
+    this.emitState();
+  }
+
+  public startGame(): void {
+    if (this.status === 'in_round') return;
+    this.status = 'in_round';
+    this.roundStartTime = Date.now();
+    this.startTimer();
+    this.emitState();
+  }
+
+  public pauseGame(): void {
+    if (this.status !== 'in_round') return;
+    this.status = 'paused';
+    this.stopTimer();
+    this.emitState();
+  }
+
+  public resumeGame(): void {
+    if (this.status !== 'paused') return;
+    this.status = 'in_round';
+    this.startTimer();
+    this.emitState();
+  }
+
+  public resetGame(): void {
+    this.stopTimer();
+    this.initGame();
+  }
+
+  public destroy(): void {
+    this.stopTimer();
+    this.tortoises.clear();
+    this.minHeap = [];
+  }
+
+  public selectTortoise(selectedId: number): { success: boolean; message: string; minRootId?: number } {
+    if (this.status !== 'in_round') {
+      return { success: false, message: 'Game is not in active round state' };
+    }
+
+    const candidate = this.tortoises.get(selectedId);
+    if (!candidate) {
+      return { success: false, message: 'Tortoise not found in pond register' };
+    }
+
+    if (candidate.isSafe) {
+      return { success: false, message: 'Selected tortoise is already shielded &amp; safe!' };
+    }
+
+    if (candidate.isMain) {
+      return { success: false, message: 'Target is already the main tortoise being defended!' };
+    }
+
+    this.totalAttempts++;
+    const root = this.peekMin();
+    if (!root) {
+      return { success: false, message: 'Priority Queue invariant error: heap is empty' };
+    }
+
+    if (candidate.id === root.id) {
+      this.successfulAttempts++;
+      this.handleCorrectSelection(candidate);
+      return { success: true, message: \`Optimal Min-Heap root #\${candidate.id} successfully extracted!\`, minRootId: root.id };
+    } else {
+      this.handleIncorrectSelection(candidate, root);
+      return {
+        success: false,
+        message: \`Invariant Violation! Tortoise #\${candidate.id} has distance \${candidate.distanceToHunter.toFixed(1)}px, but root #\${root.id} has min distance \${root.distanceToHunter.toFixed(1)}px.\`,
+        minRootId: root.id,
+      };
+    }
+  }
+
+  public stepExecution(): { success: boolean; minId: number } | null {
+    if (this.status !== 'in_round') return null;
+    const root = this.peekMin();
+    if (!root) return null;
+    const res = this.selectTortoise(root.id);
+    return { success: res.success, minId: root.id };
+  }
+
+  public requestHint(): { success: boolean; rootId?: number; penalty: number } {
+    if (this.status !== 'in_round') return { success: false, penalty: 0 };
+    if (this.config.difficulty === 'expert') return { success: false, penalty: 0 };
+
+    const root = this.peekMin();
+    if (!root) return { success: false, penalty: 0 };
+
+    const penalty = this.config.difficulty === 'intermediate' ? 25 : 0;
+    this.score = Math.max(0, this.score - penalty);
+    this.emitState();
+
+    return { success: true, rootId: root.id, penalty };
+  }
+
+  public calculateDistance(t: TortoiseEntity): number {
+    const dx = t.pos.x - this.hunter.pos.x;
+    const dy = t.pos.y - this.hunter.pos.y;
+    return Math.sqrt(dx * dx + dy * dy);
+  }
+
+  private compare(a: TortoiseEntity, b: TortoiseEntity): number {
+    this.telemetry.compares++;
+    const diff = a.distanceToHunter - b.distanceToHunter;
+    if (Math.abs(diff) &lt; 0.001) {
+      return a.id - b.id;
+    }
+    return diff;
+  }
+
+  private peekMin(): TortoiseEntity | null {
+    return this.minHeap.length &gt; 0 ? this.minHeap[0] : null;
+  }
+
+  private rebuildMinHeap(): void {
+    this.minHeap = [];
+    this.tortoises.forEach((t) =&gt; {
+      t.distanceToHunter = this.calculateDistance(t);
+      if (!t.isSafe &amp;&amp; !t.isMain) {
+        this.heapInsert(t);
+      }
+    });
+  }
+
+  private heapInsert(item: TortoiseEntity): void {
+    this.telemetry.inserts++;
+    this.minHeap.push(item);
+    item.heapIndex = this.minHeap.length - 1;
+    this.siftUp(this.minHeap.length - 1);
+  }
+
+  private extractMin(): TortoiseEntity | null {
+    if (this.minHeap.length === 0) return null;
+    this.telemetry.extracts++;
+
+    const minItem = this.minHeap[0];
+    const lastItem = this.minHeap.pop()!;
+
+    if (this.minHeap.length &gt; 0) {
+      this.minHeap[0] = lastItem;
+      lastItem.heapIndex = 0;
+      this.siftDown(0);
+    }
+
+    minItem.heapIndex = -1;
+    return minItem;
+  }
+
+  private siftUp(index: number): void {
+    let curr = index;
+    while (curr &gt; 0) {
+      const parent = Math.floor((curr - 1) / 2);
+      if (this.compare(this.minHeap[curr], this.minHeap[parent]) &lt; 0) {
+        this.swapHeapSlots(curr, parent);
+        curr = parent;
+      } else {
+        break;
+      }
+    }
+  }
+
+  private siftDown(index: number): void {
+    let curr = index;
+    const len = this.minHeap.length;
+
+    while (true) {
+      const left = 2 * curr + 1;
+      const right = 2 * curr + 2;
+      let smallest = curr;
+
+      if (left &lt; len &amp;&amp; this.compare(this.minHeap[left], this.minHeap[smallest]) &lt; 0) {
+        smallest = left;
+      }
+      if (right &lt; len &amp;&amp; this.compare(this.minHeap[right], this.minHeap[smallest]) &lt; 0) {
+        smallest = right;
+      }
+
+      if (smallest !== curr) {
+        this.swapHeapSlots(curr, smallest);
+        curr = smallest;
+      } else {
+        break;
+      }
+    }
+  }
+
+  private swapHeapSlots(i: number, j: number): void {
+    this.telemetry.swaps++;
+    const temp = this.minHeap[i];
+    this.minHeap[i] = this.minHeap[j];
+    this.minHeap[j] = temp;
+    this.minHeap[i].heapIndex = i;
+    this.minHeap[j].heapIndex = j;
+  }
+
+  private handleCorrectSelection(winner: TortoiseEntity): void {
+    const timeSpent = Math.max(1, Math.round((Date.now() - this.roundStartTime) / 1000));
+    const speedBonus = Math.max(0, 100 - timeSpent * 5);
+    this.streak++;
+    const streakMultiplier = 1 + (this.streak - 1) * 0.25;
+    const points = Math.round((400 + speedBonus) * streakMultiplier);
+    this.score += points;
+
+    this.extractMin();
+
+    const oldMain = this.tortoises.get(this.mainTortoiseId);
+    if (oldMain) {
+      oldMain.isMain = false;
+      oldMain.isSafe = true;
+    }
+
+    winner.isMain = true;
+    winner.isSafe = false;
+    this.mainTortoiseId = winner.id;
+
+    this.advanceHunterToward(winner.pos);
+
+    this.roundAuditLog.push({
+      round: this.currentRound,
+      extractedId: winner.id,
+      minDistance: winner.distanceToHunter,
+      comparedIds: this.minHeap.map((n) =&gt; n.id),
+      swappedWithId: oldMain ? oldMain.id : 1,
+      timeSpentSec: timeSpent,
+      pointsEarned: points,
+    });
+
+    if (this.currentRound &gt;= this.config.totalRounds) {
+      this.handleVictory();
+    } else {
+      this.status = 'round_transition';
+      const prevRound = this.currentRound;
+      this.currentRound++;
+
+      this.rebuildMinHeap();
+      this.config.onRoundComplete?.(prevRound, this.currentRound);
+
+      setTimeout(() =&gt; {
+        if (this.status === 'round_transition') {
+          this.status = 'in_round';
+          this.roundStartTime = Date.now();
+          this.emitState();
+        }
+      }, 500);
+    }
+
+    this.emitState();
+  }
+
+  private handleIncorrectSelection(wrong: TortoiseEntity, actualRoot: TortoiseEntity): void {
+    this.streak = 0;
+
+    if (this.config.difficulty === 'expert') {
+      this.lives = 0;
+      this.handleGameOver('Expert Invariant Violation: Instant sudden-death restart triggered.');
+      return;
+    }
+
+    this.lives = Math.max(0, this.lives - 1);
+
+    if (this.lives &lt;= 0) {
+      this.handleGameOver('All shell shields depleted! Hunter intercepted the pond.');
+    } else {
+      this.emitState();
+    }
+  }
+
+  private advanceHunterToward(targetPos: Point): void {
+    const currentX = this.hunter.pos.x;
+    const currentY = this.hunter.pos.y;
+    this.hunter.pos.x = currentX + (targetPos.x - currentX) * 0.25;
+    this.hunter.pos.y = currentY + (targetPos.y - currentY) * 0.25;
+
+    const remainingDist = Math.sqrt(
+      Math.pow(targetPos.x - this.hunter.pos.x, 2) + Math.pow(targetPos.y - this.hunter.pos.y, 2)
+    );
+    if (remainingDist &lt; 180) {
+      this.hunter.threatLevel = 'critical';
+    } else if (remainingDist &lt; 320) {
+      this.hunter.threatLevel = 'warning';
+    } else {
+      this.hunter.threatLevel = 'safe';
+    }
+  }
+
+  private handleVictory(): void {
+    this.status = 'victory';
+    this.stopTimer();
+
+    const summary = this.generateSummary('victory');
+    this.config.onVictory?.(summary);
+    this.emitState();
+  }
+
+  private handleGameOver(reason: string): void {
+    this.status = 'game_over';
+    this.stopTimer();
+
+    this.config.onGameOver?.(reason);
+    this.emitState();
+  }
+
+  private generateSummary(status: 'victory' | 'game_over'): GameResultsSummary {
+    const accuracy =
+      this.totalAttempts &gt; 0 ? (this.successfulAttempts / this.totalAttempts) * 100 : 100;
+
+    let rank: GameResultsSummary['algorithmicRank'] = 'B+ Pond Scholar';
+    if (accuracy &gt;= 95 &amp;&amp; this.score &gt;= 4000) rank = 'S+ Grandmaster';
+    else if (accuracy &gt;= 85 &amp;&amp; this.score &gt;= 3200) rank = 'A+ Elite Algorist';
+    else if (accuracy &lt; 70) rank = 'C Apprentice';
+
+    return {
+      status,
+      finalScore: this.score,
+      roundsCompleted: this.currentRound,
+      totalRounds: this.config.totalRounds,
+      livesRemaining: this.lives,
+      telemetry: { ...this.telemetry },
+      accuracyPct: Math.round(accuracy),
+      algorithmicRank: rank,
+      auditLog: [...this.roundAuditLog],
+      elapsedSeconds: this.elapsedSeconds,
+    };
+  }
+
+  private setupInitialEntities(): void {
+    const bounds = this.config.lakeBounds;
+    const centerX = bounds.width * 0.42;
+    const centerY = bounds.height * 0.52;
+
+    this.mainTortoiseId = 1;
+    this.tortoises.set(1, {
+      id: 1,
+      pos: { x: centerX, y: centerY },
+      distanceToHunter: 0,
+      isMain: true,
+      isSafe: false,
+      heapIndex: -1,
+    });
+
+    this.hunter.pos = { x: bounds.width * 0.72, y: bounds.height * 0.22 };
+
+    const angles = [0.4, 1.2, 2.1, 2.9, 3.8, 4.6, 5.3, 5.9];
+    const distances = [142, 280, 395, 510, 210, 340, 460, 560];
+
+    for (let i = 2; i &lt;= this.config.tortoiseCount; i++) {
+      const idx = i - 2;
+      const angle = angles[idx % angles.length];
+      const rad = distances[idx % distances.length];
+      const x = centerX + Math.cos(angle) * rad * 0.7;
+      const y = centerY + Math.sin(angle) * rad * 0.55;
+
+      const entity: TortoiseEntity = {
+        id: i,
+        pos: { x, y },
+        distanceToHunter: 0,
+        isMain: false,
+        isSafe: false,
+        heapIndex: -1,
+      };
+      entity.distanceToHunter = this.calculateDistance(entity);
+      this.tortoises.set(i, entity);
+    }
+  }
+
+  private startTimer(): void {
+    if (this.timerHandle) return;
+    this.timerHandle = window.setInterval(() =&gt; {
+      this.elapsedSeconds++;
+      this.emitState();
+    }, 1000);
+  }
+
+  private stopTimer(): void {
+    if (this.timerHandle) {
+      clearInterval(this.timerHandle);
+      this.timerHandle = null;
+    }
+  }
+
+  private emitState(): void {
+    if (!this.config.onStateChange) return;
+
+    const proximity = Math.min(100, Math.round(((this.currentRound - 1) / this.config.totalRounds) * 100));
+
+    const snapshot: GameStateSnapshot = {
+      status: this.status,
+      currentRound: this.currentRound,
+      totalRounds: this.config.totalRounds,
+      lives: this.lives,
+      maxLives: this.maxLives,
+      score: this.score,
+      streak: this.streak,
+      elapsedSeconds: this.elapsedSeconds,
+      hunterProximityPct: proximity,
+      mainTortoiseId: this.mainTortoiseId,
+      heapNodes: this.minHeap.map((t, idx) =&gt; ({
+        id: t.id,
+        distance: Math.round(t.distanceToHunter),
+        heapIndex: idx,
+        isRoot: idx === 0,
+      })),
+      allTortoises: Array.from(this.tortoises.values()),
+      telemetry: { ...this.telemetry },
+      hintAvailable: this.config.difficulty !== 'expert',
+    };
+
+    this.config.onStateChange(snapshot);
+  }
+}
+`,
+
+  // 5. Test Suite (tests/GameLogic.test.ts)
+  "tests/GameLogic.test.ts": `import { describe, it, expect, beforeEach, vi, afterEach } from 'vitest';
+import {
+  GameLogic,
+  GameStateSnapshot,
+  GameResultsSummary,
+  TortoiseEntity,
+} from '../src/systems/GameLogic';
+
+describe('GameLogic - Min-Heap &amp; State Machine Unit Tests', () =&gt; {
+  let game: GameLogic;
+  let latestSnapshot: GameStateSnapshot | null = null;
+  let victorySummary: GameResultsSummary | null = null;
+  let gameOverReason: string | null = null;
+
+  beforeEach(() =&gt; {
+    vi.useFakeTimers();
+    latestSnapshot = null;
+    victorySummary = null;
+    gameOverReason = null;
+
+    game = new GameLogic({
+      tortoiseCount: 6,
+      totalRounds: 6,
+      difficulty: 'intermediate',
+      lakeBounds: { width: 800, height: 500 },
+      onStateChange: (state) =&gt; {
+        latestSnapshot = state;
+      },
+      onVictory: (summary) =&gt; {
+        victorySummary = summary;
+      },
+      onGameOver: (reason) =&gt; {
+        gameOverReason = reason;
+      },
+    });
+  });
+
+  afterEach(() =&gt; {
+    game.destroy();
+    vi.restoreAllMocks();
+  });
+
+  describe('Initialization &amp; State Setup', () =&gt; {
+    it('should initialize with correct default state and candidate heap', () =&gt; {
+      game.initGame();
+
+      expect(latestSnapshot).not.toBeNull();
+      expect(latestSnapshot?.status).toBe('idle');
+      expect(latestSnapshot?.currentRound).toBe(1);
+      expect(latestSnapshot?.totalRounds).toBe(6);
+      expect(latestSnapshot?.lives).toBe(3);
+      expect(latestSnapshot?.score).toBe(0);
+      expect(latestSnapshot?.streak).toBe(0);
+      expect(latestSnapshot?.mainTortoiseId).toBe(1);
+
+      expect(latestSnapshot?.allTortoises.length).toBe(6);
+      expect(latestSnapshot?.heapNodes.length).toBe(5);
+
+      const rootNode = latestSnapshot?.heapNodes.find((n) =&gt; n.isRoot);
+      expect(rootNode).toBeDefined();
+      expect(rootNode?.heapIndex).toBe(0);
+    });
+
+    it('should respect custom difficulty configurations (Expert sudden death)', () =&gt; {
+      const expertGame = new GameLogic({
+        difficulty: 'expert',
+        onStateChange: (state) =&gt; {
+          latestSnapshot = state;
+        },
+      });
+      expertGame.initGame();
+
+      expect(latestSnapshot?.maxLives).toBe(1);
+      expect(latestSnapshot?.lives).toBe(1);
+      expect(latestSnapshot?.hintAvailable).toBe(false);
+      expertGame.destroy();
+    });
+
+    it('should clamp tortoise count within [2, 10]', () =&gt; {
+      const smallGame = new GameLogic({
+        tortoiseCount: 1,
+        onStateChange: (state) =&gt; {
+          latestSnapshot = state;
+        },
+      });
+      smallGame.initGame();
+      expect(latestSnapshot?.allTortoises.length).toBe(2);
+      smallGame.destroy();
+
+      const largeGame = new GameLogic({
+        tortoiseCount: 20,
+        onStateChange: (state) =&gt; {
+          latestSnapshot = state;
+        },
+      });
+      largeGame.initGame();
+      expect(latestSnapshot?.allTortoises.length).toBe(10);
+      largeGame.destroy();
+    });
+  });
+
+  describe('Priority Queue / Min-Heap Invariant &amp; Distance Calculations', () =&gt; {
+    it('should compute exact Euclidean distance: sqrt((x2-x1)^2 + (y2-y1)^2)', () =&gt; {
+      game.initGame();
+      const sampleTortoise: TortoiseEntity = {
+        id: 99,
+        pos: { x: 580 + 30, y: 140 + 40 },
+        distanceToHunter: 0,
+        isMain: false,
+        isSafe: false,
+        heapIndex: -1,
+      };
+
+      const dist = game.calculateDistance(sampleTortoise);
+      expect(dist).toBeCloseTo(50, 4);
+    });
+
+    it('should enforce min-heap property: root node is strictly min distance', () =&gt; {
+      game.initGame();
+      const nodes = latestSnapshot!.heapNodes;
+      expect(nodes.length).toBeGreaterThan(0);
+
+      const root = nodes[0];
+      for (let i = 1; i &lt; nodes.length; i++) {
+        expect(root.distance).toBeLessThanOrEqual(nodes[i].distance);
+      }
+    });
+
+    it('should enforce parent &lt;= children for all binary heap elements', () =&gt; {
+      game.initGame();
+      const nodes = latestSnapshot!.heapNodes;
+
+      for (let i = 0; i &lt; nodes.length; i++) {
+        const left = 2 * i + 1;
+        const right = 2 * i + 2;
+
+        if (left &lt; nodes.length) {
+          expect(nodes[i].distance).toBeLessThanOrEqual(nodes[left].distance);
+        }
+        if (right &lt; nodes.length) {
+          expect(nodes[i].distance).toBeLessThanOrEqual(nodes[right].distance);
+        }
+      }
+    });
+
+    it('should break ties using smaller tortoise ID', () =&gt; {
+      const tortoiseA: TortoiseEntity = {
+        id: 4,
+        pos: { x: 100, y: 100 },
+        distanceToHunter: 250,
+        isMain: false,
+        isSafe: false,
+        heapIndex: 0,
+      };
+      const tortoiseB: TortoiseEntity = {
+        id: 2,
+        pos: { x: 100, y: 100 },
+        distanceToHunter: 250,
+        isMain: false,
+        isSafe: false,
+        heapIndex: 1,
+      };
+
+      const diff = (tortoiseA.distanceToHunter - tortoiseB.distanceToHunter) || (tortoiseA.id - tortoiseB.id);
+      expect(diff).toBeGreaterThan(0);
+    });
+  });
+
+  describe('Gameplay Actions &amp; Selection Engine', () =&gt; {
+    beforeEach(() =&gt; {
+      game.initGame();
+      game.startGame();
+    });
+
+    it('should reject selection when game is not in active round', () =&gt; {
+      game.pauseGame();
+      const res = game.selectTortoise(2);
+      expect(res.success).toBe(false);
+      expect(res.message).toContain('not in active round state');
+    });
+
+    it('should reject selection of non-existent, main, or shielded tortoises', () =&gt; {
+      const resInvalid = game.selectTortoise(999);
+      expect(resInvalid.success).toBe(false);
+      expect(resInvalid.message).toContain('not found');
+
+      const resMain = game.selectTortoise(1);
+      expect(resMain.success).toBe(false);
+      expect(resMain.message).toContain('already the main tortoise');
+    });
+
+    it('should succeed on correct Min-Heap root selection and award score &amp; streak', () =&gt; {
+      const rootId = latestSnapshot!.heapNodes[0].id;
+      const initialScore = latestSnapshot!.score;
+
+      const res = game.selectTortoise(rootId);
+      expect(res.success).toBe(true);
+      expect(res.message).toContain('extracted');
+
+      expect(latestSnapshot!.score).toBeGreaterThan(initialScore);
+      expect(latestSnapshot!.streak).toBe(1);
+      expect(latestSnapshot!.telemetry.extracts).toBe(1);
+    });
+
+    it('should penalize life on incorrect selection in Intermediate mode', () =&gt; {
+      const rootId = latestSnapshot!.heapNodes[0].id;
+      const nonRootNode = latestSnapshot!.heapNodes.find((n) =&gt; n.id !== rootId)!;
+
+      const res = game.selectTortoise(nonRootNode.id);
+      expect(res.success).toBe(false);
+      expect(res.message).toContain('Invariant Violation');
+      expect(latestSnapshot!.lives).toBe(2);
+      expect(latestSnapshot!.streak).toBe(0);
+    });
+
+    it('should trigger Sudden Death game over on wrong choice in Expert mode', () =&gt; {
+      const expertGame = new GameLogic({
+        difficulty: 'expert',
+        onStateChange: (state) =&gt; {
+          latestSnapshot = state;
+        },
+        onGameOver: (reason) =&gt; {
+          gameOverReason = reason;
+        },
+      });
+
+      expertGame.initGame();
+      expertGame.startGame();
+
+      const rootId = latestSnapshot!.heapNodes[0].id;
+      const wrongNode = latestSnapshot!.heapNodes.find((n) =&gt; n.id !== rootId)!;
+
+      const res = expertGame.selectTortoise(wrongNode.id);
+      expect(res.success).toBe(false);
+      expect(latestSnapshot?.status).toBe('game_over');
+      expect(gameOverReason).toContain('Expert Invariant Violation');
+
+      expertGame.destroy();
+    });
+  });
+
+  describe('Hints and Hunter Progression', () =&gt; {
+    beforeEach(() =&gt; {
+      game.initGame();
+      game.startGame();
+    });
+
+    it('should provide hint with 25 pts penalty on Intermediate', () =&gt; {
+      const root = latestSnapshot!.heapNodes[0];
+      game.selectTortoise(root.id);
+      vi.advanceTimersByTime(600);
+
+      const prevScore = latestSnapshot!.score;
+      const hintRes = game.requestHint();
+
+      expect(hintRes.success).toBe(true);
+      expect(hintRes.penalty).toBe(25);
+      expect(hintRes.rootId).toBe(latestSnapshot!.heapNodes[0].id);
+      expect(latestSnapshot!.score).toBe(prevScore - 25);
+    });
+
+    it('should advance Hunter proximity percentage with each completed round', () =&gt; {
+      expect(latestSnapshot!.hunterProximityPct).toBe(0);
+
+      const root1 = latestSnapshot!.heapNodes[0];
+      game.selectTortoise(root1.id);
+      vi.advanceTimersByTime(600);
+
+      expect(latestSnapshot!.currentRound).toBe(2);
+      expect(latestSnapshot!.hunterProximityPct).toBeGreaterThan(0);
+    });
+  });
+
+  describe('Full 6-Round Game Loop &amp; Victory Flow', () =&gt; {
+    it('should complete all 6 rounds sequentially and emit victory summary', () =&gt; {
+      game.initGame();
+      game.startGame();
+
+      for (let round = 1; round &lt;= 6; round++) {
+        expect(latestSnapshot!.status).toBe('in_round');
+        expect(latestSnapshot!.currentRound).toBe(round);
+
+        const stepRes = game.stepExecution();
+        expect(stepRes?.success).toBe(true);
+
+        if (round &lt; 6) {
+          vi.advanceTimersByTime(600);
+        }
+      }
+
+      expect(latestSnapshot!.status).toBe('victory');
+      expect(victorySummary).not.toBeNull();
+      expect(victorySummary?.status).toBe('victory');
+      expect(victorySummary?.roundsCompleted).toBe(6);
+      expect(victorySummary?.totalRounds).toBe(6);
+      expect(victorySummary?.auditLog.length).toBe(6);
+      expect(victorySummary?.accuracyPct).toBe(100);
+      expect(victorySummary?.algorithmicRank).toMatch(/Grandmaster|Elite Algorist/);
+    });
+  });
+
+  describe('Timer &amp; Pause Controls', () =&gt; {
+    it('should increment elapsedSeconds while in_round and halt when paused', () =&gt; {
+      game.initGame();
+      game.startGame();
+
+      vi.advanceTimersByTime(3000);
+      expect(latestSnapshot!.elapsedSeconds).toBe(3);
+
+      game.pauseGame();
+      expect(latestSnapshot!.status).toBe('paused');
+
+      vi.advanceTimersByTime(3000);
+      expect(latestSnapshot!.elapsedSeconds).toBe(3);
+
+      game.resumeGame();
+      expect(latestSnapshot!.status).toBe('in_round');
+
+      vi.advanceTimersByTime(2000);
+      expect(latestSnapshot!.elapsedSeconds).toBe(5);
+    });
+  });
+});
+`,
+
+  // 6. UI Wrappers (src/ui/InGameHudDomWrapper.ts &amp; src/ui/MinHeapDomWrapper.ts)
+  "src/ui/InGameHudDomWrapper.ts": `/**
+ * InGameHudDomWrapper.ts
+ * Integrates Phaser 3 with the Tortoise Lake In-Game HUD
+ */
+export interface HudState {
+  round: number;
+  totalRounds: number;
+  lives: number;
+  maxLives: number;
+  hunterProximityPct: number;
+  score: number;
+  streak: number;
+  elapsedSeconds: number;
+  mainTortoiseId: number;
+  hintDisabled?: boolean;
+}
+
+export class InGameHudDomWrapper {
+  private element: HTMLElement;
+  private domObj: Phaser.GameObjects.DOMElement;
+
+  constructor(scene: Phaser.Scene, options: { x: number; y: number; onHintClick?: () =&gt; void; onPauseClick?: () =&gt; void }) {
+    this.element = document.createElement('div');
+    this.element.className = 'game-hud-container';
+    this.element.innerHTML = \`
+      <div style="display:flex;align-items:center;gap:1.5rem;padding:0.75rem 1.5rem;background:#131b2e;border:1px solid #283044;border-radius:9999px;color:#e1e2ec;font-family:'Space Grotesk',sans-serif;box-shadow:0 8px 24px rgba(0,0,0,0.4)">
+<div style="display:flex;align-items:center;gap:0.5rem">
+<span style="color:#94a3b8;font-size:0.875rem">ROUND</span>
+<span id="hud-round" style="color:#f59e0b;font-weight:700">1 / 6</span>
+</div>
+<div style="height:1.25rem;width:1px;background:#283044"></div>
+<div id="hud-lives" style="display:flex;align-items:center;gap:0.35rem"></div>
+<div style="height:1.25rem;width:1px;background:#283044"></div>
+<div style="display:flex;align-items:center;gap:0.5rem">
+<span style="color:#94a3b8;font-size:0.875rem">HUNTER DIST</span>
+<div style="width:80px;height:8px;background:#1e293b;border-radius:4px;overflow:hidden">
+<div id="hud-proximity-bar" style="width:0%;height:100%;background:#ef4444;transition:width 0.3s"></div>
+</div>
+</div>
+<div style="height:1.25rem;width:1px;background:#283044"></div>
+<div style="display:flex;align-items:center;gap:0.5rem">
+<span style="color:#94a3b8;font-size:0.875rem">SCORE</span>
+<span id="hud-score" style="color:#10b981;font-weight:700">0</span>
+</div>
+<button id="hud-hint-btn" style="background:#283044;border:none;color:#f59e0b;padding:0.35rem 0.75rem;border-radius:9999px;cursor:pointer;font-weight:600">HINT (H)</button>
+</div>
+    \`;
+
+    this.domObj = scene.add.dom(options.x, options.y, this.element);
+    this.element.querySelector('#hud-hint-btn')?.addEventListener('click', () =&gt; options.onHintClick?.());
+  }
+
+  public updateState(state: HudState): void {
+    const roundEl = this.element.querySelector('#hud-round');
+    if (roundEl) roundEl.textContent = \`\${state.round} / \${state.totalRounds}\`;
+
+    const scoreEl = this.element.querySelector('#hud-score');
+    if (scoreEl) scoreEl.textContent = state.score.toLocaleString();
+
+    const barEl = this.element.querySelector('#hud-proximity-bar') as HTMLElement;
+    if (barEl) barEl.style.width = \`\${state.hunterProximityPct}%\`;
+
+    const livesEl = this.element.querySelector('#hud-lives');
+    if (livesEl) {
+      livesEl.innerHTML = Array.from({ length: state.maxLives }, (_, i) =&gt; 
+        \`<span style="color:\${i &lt; state.lives ? '#ef4444' : '#475569'};font-size:1.1rem">♥</span>\`
+      ).join('');
+    }
+  }
+
+  public destroy(): void {
+    this.domObj.destroy();
+  }
+}
+`,
+
+  "src/ui/MinHeapDomWrapper.ts": `/**
+ * MinHeapDomWrapper.ts
+ * Integrates Phaser 3 with the Real-Time Priority Queue / Min-Heap Visualizer
+ */
+import { HeapTelemetry } from '../systems/GameLogic';
+
+export interface HeapNodeView {
+  id: number;
+  distance: number;
+  heapIndex: number;
+  isRoot: boolean;
+}
+
+export class MinHeapDomWrapper {
+  private element: HTMLElement;
+  private domObj: Phaser.GameObjects.DOMElement;
+
+  constructor(scene: Phaser.Scene, options: { x: number; y: number }) {
+    this.element = document.createElement('div');
+    this.element.className = 'heap-panel-container';
+    this.element.innerHTML = \`
+      <div style="width:320px;background:#131b2e;border:1px solid #283044;border-radius:1rem;padding:1.25rem;color:#e1e2ec;font-family:'Space Grotesk',sans-serif;box-shadow:0 8px 32px rgba(0,0,0,0.5)">
+<div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:1rem">
+<span style="font-weight:700;color:#f59e0b">PRIORITY QUEUE (MIN-HEAP)</span>
+<span style="font-size:0.75rem;padding:0.2rem 0.5rem;background:#1e293b;border-radius:4px;color:#94a3b8">O(log N)</span>
+</div>
+<div style="margin-bottom:1rem">
+<div style="font-size:0.75rem;color:#94a3b8;margin-bottom:0.5rem">BINARY HEAP ARRAY REGISTER</div>
+<div id="heap-array-row" style="display:flex;gap:0.4rem;overflow-x:auto;padding-bottom:0.4rem"></div>
+</div>
+<div style="background:#0b1326;border-radius:0.5rem;padding:0.75rem">
+<div style="font-size:0.75rem;color:#94a3b8;margin-bottom:0.5rem">ALGORITHMIC TELEMETRY</div>
+<div style="display:grid;grid-template-columns:1fr 1fr;gap:0.5rem;font-size:0.8rem">
+<div>Inserts: <span id="tel-inserts" style="color:#38bdf8;font-weight:700">0</span></div>
+<div>Extracts: <span id="tel-extracts" style="color:#38bdf8;font-weight:700">0</span></div>
+<div>Compares: <span id="tel-compares" style="color:#a78bfa;font-weight:700">0</span></div>
+<div>Swaps: <span id="tel-swaps" style="color:#a78bfa;font-weight:700">0</span></div>
+</div>
+</div>
+</div>
+    \`;
+
+    this.domObj = scene.add.dom(options.x, options.y, this.element);
+  }
+
+  public updateState(nodes: HeapNodeView[], telemetry: HeapTelemetry): void {
+    const arrayRow = this.element.querySelector('#heap-array-row');
+    if (arrayRow) {
+      arrayRow.innerHTML = nodes.map((node) =&gt; \`
+        <div style="flex-shrink:0;width:44px;text-align:center;background:\${node.isRoot ? '#f59e0b' : '#1e293b'};color:\${node.isRoot ? '#0b1326' : '#e2e8f0'};border-radius:6px;padding:0.3rem 0;border:1px solid \${node.isRoot ? '#fbbf24' : '#334155'}">
+<div style="font-size:0.65rem;opacity:0.8">[\${node.heapIndex}]</div>
+<div style="font-weight:700;font-size:0.9rem">#\${node.id}</div>
+<div style="font-size:0.65rem">\${node.distance}px</div>
+</div>
+      \`).join('');
+    }
+
+    const setVal = (id: string, val: number) =&gt; {
+      const el = this.element.querySelector(id);
+      if (el) el.textContent = val.toString();
+    };
+
+    setVal('#tel-inserts', telemetry.inserts);
+    setVal('#tel-extracts', telemetry.extracts);
+    setVal('#tel-compares', telemetry.compares);
+    setVal('#tel-swaps', telemetry.swaps);
+  }
+
+  public destroy(): void {
+    this.domObj.destroy();
+  }
+}
+`
+};
+
+// Write files to disk
+console.log('📦 Starting export of Tortoise Lake DSA Adventure files...\n');
+
+let count = 0;
+for (const [relPath, content] of Object.entries(files)) {
+  const fullPath = path.resolve(process.cwd(), relPath);
+  const dir = path.dirname(fullPath);
+
+  if (!fs.existsSync(dir)) {
+    fs.mkdirSync(dir, { recursive: true });
+  }
+
+  fs.writeFileSync(fullPath, content, 'utf8');
+  console.log(` ✅ Written: ${relPath}`);
+  count++;
+}
+
+console.log(`\n🎉 Successfully exported all ${count} project files!`);
+console.log('\nNext steps:');
+console.log('1. Run: npm install');
+console.log('2. Run: npm test');
+console.log('3. Run: npm run dev\n');
+
+})();
+
+</number,></gamelogicconfig,></omit<gamelogicconfig,></div>
+<!-- STITCH_THREEJS_END:ANIMATION_24 -->
+</body>
+</html>

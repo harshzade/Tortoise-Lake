@@ -1,0 +1,452 @@
+<!DOCTYPE html>
+
+<html class="dark" lang="en"><head><meta charset="utf-8"/><meta content="width=device-width, initial-scale=1.0" name="viewport"/><meta content="web_standard" name="shell-type"/><link href="https://fonts.googleapis.com" rel="preconnect"/><link crossorigin="" href="https://fonts.gstatic.com" rel="preconnect"/><link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;600;700&amp;family=Space+Grotesk:wght@600;700&amp;display=swap" rel="stylesheet"/><link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:opsz,wght,FILL,GRAD@20..48,100..700,0..1,-50..200" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/><style>@layer base{html,body{margin:0;padding:0;}body{overscroll-behavior:none;}main>:first-child{margin-top:0!important;}main>:last-child{margin-bottom:0!important;}}::-webkit-scrollbar{display:none;}</style><script src="https://cdn.tailwindcss.com"></script><script id="tailwind-config">tailwind.config={darkMode:"class",theme:{extend:{colors:{"primary-container":"#f59e0b","tertiary-fixed":"#cce5ff","secondary":"#4fdbc8","error-container":"#93000a","primary-fixed-dim":"#ffb95f","on-secondary-container":"#003f38","on-surface":"#dae2fd","inverse-on-surface":"#283044","secondary-container":"#04b4a2","surface-dim":"#0b1326","on-surface-variant":"#d8c3ad","surface-container-highest":"#2d3449","surface-container":"#171f33","on-error-container":"#ffdad6","error":"#ffb4ab","surface":"#0b1326","on-tertiary":"#003351","surface-bright":"#31394d","on-background":"#dae2fd","surface-container-low":"#131b2e","secondary-fixed-dim":"#4fdbc8","on-tertiary-container":"#00476e","surface-container-high":"#222a3d","on-primary-container":"#613b00","primary":"#ffc174","surface-tint":"#ffb95f","on-secondary-fixed-variant":"#005048","on-tertiary-fixed-variant":"#004b73","tertiary-container":"#5bb8fe","tertiary-fixed-dim":"#93ccff","secondary-fixed":"#71f8e4","tertiary":"#9fd1ff","on-secondary-fixed":"#00201c","on-tertiary-fixed":"#001d31","on-primary-fixed-variant":"#653e00","on-primary":"#472a00","inverse-surface":"#dae2fd","on-error":"#690005","primary-fixed":"#ffddb8","surface-container-lowest":"#060e20","outline":"#a08e7a","on-secondary":"#003731","outline-variant":"#534434","inverse-primary":"#855300","surface-variant":"#2d3449","on-primary-fixed":"#2a1700","background":"#0b1326"},borderRadius:{DEFAULT:"1rem",lg:"2rem",xl:"3rem",full:"9999px"},spacing:{"space-lg":"1.5rem",margin:"1rem","gutter-desktop":"1.5rem","space-md":"1rem","space-xl":"2.5rem","space-sm":"0.5rem","space-xs":"0.25rem",gutter:"1rem","margin-desktop":"2rem"},fontFamily:{"label-sm":["JetBrains Mono"],"body-md":["JetBrains Mono"],"headline-lg":["Space Grotesk"],"headline-xl":["Space Grotesk"],"body-sm":["JetBrains Mono"],"label-md":["JetBrains Mono"],"headline-md":["Space Grotesk"],"label-lg":["JetBrains Mono"],"headline-lg-mobile":["Space Grotesk"],"headline-xl-mobile":["Space Grotesk"],"body-lg":["JetBrains Mono"]},fontSize:{"label-sm":["10px",{lineHeight:"14px",fontWeight:"500"}],"body-md":["14px",{lineHeight:"20px",fontWeight:"400"}],"headline-lg":["32px",{lineHeight:"40px",fontWeight:"600"}],"headline-xl":["48px",{lineHeight:"56px",fontWeight:"700"}],"body-sm":["12px",{lineHeight:"16px",fontWeight:"400"}],"label-md":["12px",{lineHeight:"16px",fontWeight:"500"}],"headline-md":["24px",{lineHeight:"32px",fontWeight:"600"}],"label-lg":["14px",{lineHeight:"18px",fontWeight:"600"}],"headline-lg-mobile":["24px",{lineHeight:"32px",fontWeight:"600"}],"headline-xl-mobile":["32px",{lineHeight:"40px",fontWeight:"700"}],"body-lg":["16px",{lineHeight:"24px",fontWeight:"400"}]}}}}</script></head><body class="bg-surface font-body-md text-on-surface min-h-screen selection:bg-primary-container selection:text-on-primary-container"><header class="fixed top-0 w-full z-50 bg-surface/85 backdrop-blur-xl shadow-[0_1px_12px_rgba(0,0,0,0.35)]"><div class="h-16 w-full px-margin-desktop flex items-center justify-between gap-space-md"><div class="flex items-center gap-space-md shrink-0"><img alt="Tortoise Lake Emblem" class="h-8 w-auto object-contain" src="https://lh3.googleusercontent.com/aida-public/AB6AXuCb-owat65km-Vf73Km0agucraqfUqKUVzfx6gjwj4Glqrm3g8K3xUkELUm4NABN-GbhvTqSD1tufv_hOqHms_eoIhU7GpWT2gOux_V7x7_WiNDBITD5LLISF5MoK7W5RakL3naGHlEVo3W7mHjnpFKFoxQ5v7thqs9mvvz0q_5iasX0KdksbSpd9w3lz5Bc32qpkZ3klLIDmgF7Lm4diHQNKoGbuqB4d5A_d_Kp6CN"/><div class="flex items-center gap-space-sm"><span class="font-headline-md text-headline-md tracking-wider text-primary uppercase">Tortoise Lake</span><span class="px-space-sm py-space-xs rounded-full bg-surface-container-high text-primary text-label-sm font-label-sm tracking-widest shadow-[0_0_12px_rgba(245,158,11,0.25)]">DSA MIN-HEAP</span></div></div><nav class="hidden xl:flex items-center gap-space-xs bg-surface-container-low/90 px-space-xs py-space-xs rounded-full p-1" data-active-classes="bg-primary-container text-on-primary-container font-label-lg rounded-full shadow-[0_0_16px_rgba(245,158,11,0.3)]"><a class="px-space-md py-space-xs rounded-full font-label-md text-label-md text-on-surface-variant hover:bg-surface-container-high hover:text-on-surface transition-all duration-150" data-path="game-arena" href="#">Game Arena</a><a class="px-space-md py-space-xs rounded-full font-label-md text-label-md text-on-surface-variant hover:bg-surface-container-high hover:text-on-surface transition-all duration-150" data-path="mission-setup" href="#">Mission Setup</a><a aria-current="page" class="px-space-md py-space-xs transition-all duration-150 bg-primary-container text-on-primary-container font-label-lg rounded-full shadow-[0_0_16px_rgba(245,158,11,0.3)]" data-path="dsa-learning-lab" href="#">DSA Learning Lab</a><a class="px-space-md py-space-xs rounded-full font-label-md text-label-md text-on-surface-variant hover:bg-surface-container-high hover:text-on-surface transition-all duration-150" data-path="leaderboard-and-records" href="#">Leaderboard &amp; Records</a></nav><div class="flex items-center gap-space-sm shrink-0"><div class="flex items-center gap-space-xs bg-surface-container-lowest/80 px-space-xs py-space-xs rounded-full"><button class="flex items-center gap-space-xs px-space-sm py-space-xs rounded-full text-on-surface-variant hover:bg-surface-container-high hover:text-on-surface transition-colors" type="button"><span class="material-symbols-outlined text-[16px]">volume_up</span><span class="font-label-sm text-label-sm">M</span></button><button class="flex items-center gap-space-xs px-space-sm py-space-xs rounded-full text-on-surface-variant hover:bg-surface-container-high hover:text-on-surface transition-colors" type="button"><span class="material-symbols-outlined text-[16px]">lightbulb</span><span class="font-label-sm text-label-sm">H</span></button><button class="flex items-center gap-space-xs px-space-sm py-space-xs rounded-full text-on-surface-variant hover:bg-surface-container-high hover:text-on-surface transition-colors" type="button"><span class="material-symbols-outlined text-[16px]">fullscreen</span><span class="font-label-sm text-label-sm">F</span></button><button class="flex items-center gap-space-xs px-space-sm py-space-xs rounded-full text-on-surface-variant hover:bg-surface-container-high hover:text-on-surface transition-colors" type="button"><span class="material-symbols-outlined text-[16px]">keyboard</span><span class="font-label-sm text-label-sm">KEYS</span></button></div><div class="hidden sm:flex items-center gap-space-xs px-space-sm py-space-xs rounded-full bg-secondary-container/20 text-secondary-fixed"><span class="material-symbols-outlined text-[14px]">military_tech</span><span class="font-label-sm text-label-sm tracking-wide uppercase">Level 4 Algorist</span></div><div class="w-8 h-8 rounded-full bg-primary flex items-center justify-center shrink-0"><span class="material-symbols-outlined text-on-primary text-[18px]">person</span></div></div></div></header><main class="w-full pt-16 bg-surface min-h-[calc(100vh-4rem)] flex flex-col"><div class="flex flex-col w-full">
+<div class="w-full px-margin-desktop py-space-lg flex flex-col gap-space-lg max-w-[1720px] mx-auto">
+<!-- Lab Header -->
+<div class="flex flex-col lg:flex-row lg:items-end justify-between gap-space-md pb-space-xs">
+<div class="flex flex-col gap-space-xs">
+<div class="flex items-center gap-space-sm flex-wrap">
+<span class="px-space-sm py-space-xs rounded-full bg-primary/10 text-primary font-label-sm text-label-sm tracking-widest uppercase flex items-center gap-space-xs">
+<span class="w-2 h-2 rounded-full bg-primary-container animate-pulse"></span>
+            KERNEL MODULE // HEAP_LAB_V4
+          </span>
+<span class="font-label-sm text-label-sm text-on-surface-variant font-medium">src/dsa/PriorityQueue.ts</span>
+<span class="px-space-sm py-space-xs rounded-full bg-secondary-container/20 text-secondary-fixed font-label-sm text-label-sm uppercase">O(log n) Rigor</span>
+</div>
+<h1 class="font-headline-lg text-headline-lg text-on-surface font-bold tracking-tight">Priority Queue &amp; Min-Heap Laboratory</h1>
+<p class="font-body-md text-body-md text-on-surface-variant max-w-3xl">
+          Interactive telemetry and stateful inspection of the binary min-heap engine powering creature prioritization, target tracking, and dynamic hunter distance dispatch.
+        </p>
+</div>
+<!-- Mode Switcher Tabs -->
+<div class="flex items-center gap-space-xs bg-surface-container-low p-space-xs rounded-full overflow-x-auto self-start lg:self-auto">
+<button class="px-space-md py-space-xs rounded-full bg-primary-container text-on-primary-container font-label-md text-label-md font-semibold transition-all" type="button">
+          1. Interactive Heap Playground
+        </button>
+<button class="px-space-md py-space-xs rounded-full text-on-surface-variant hover:text-on-surface hover:bg-surface-container font-label-md text-label-md transition-all" type="button">
+          2. Heapify &amp; Sift Math
+        </button>
+<button class="px-space-md py-space-xs rounded-full text-on-surface-variant hover:text-on-surface hover:bg-surface-container font-label-md text-label-md transition-all" type="button">
+          3. TypeScript Engine Code
+        </button>
+<button class="px-space-md py-space-xs rounded-full text-on-surface-variant hover:text-on-surface hover:bg-surface-container font-label-md text-label-md transition-all flex items-center gap-space-xs" type="button">
+<span>4. Challenge Problems</span>
+<span class="w-1.5 h-1.5 rounded-full bg-secondary"></span>
+</button>
+</div>
+</div>
+<!-- Main Operational Workspace Grid (12 Columns) -->
+<div class="grid grid-cols-1 xl:grid-cols-12 gap-space-lg items-start">
+<!-- LEFT SECTION: Interactive Heap Sandbox & Controller (5 Columns) -->
+<div class="xl:col-span-5 flex flex-col gap-space-md">
+<!-- Sandbox Input Card -->
+<div class="bg-surface-container-low rounded-lg p-space-lg flex flex-col gap-space-md shadow-md">
+<div class="flex items-center justify-between">
+<div class="flex items-center gap-space-sm">
+<span class="material-symbols-outlined text-primary text-[20px]">tune</span>
+<span class="font-headline-md text-headline-md text-on-surface">Queue Controller</span>
+</div>
+<span class="font-label-sm text-label-sm text-secondary tracking-widest uppercase">MUTATION_BUS // READY</span>
+</div>
+<!-- Parameter Fields -->
+<div class="grid grid-cols-1 sm:grid-cols-2 gap-space-md">
+<div class="flex flex-col gap-space-xs">
+<label class="font-label-sm text-label-sm text-on-surface-variant uppercase tracking-wider" for="tortoise-id-input">Tortoise ID (Node Key)</label>
+<div class="flex items-center bg-surface-container-lowest px-space-md py-space-sm rounded-DEFAULT">
+<span class="font-label-md text-label-md text-outline mr-space-xs">#</span>
+<input class="w-full bg-transparent font-body-md text-body-md text-primary font-semibold outline-none focus:text-primary-fixed" id="tortoise-id-input" max="99" min="1" type="number" value="8"/>
+<span class="font-label-sm text-label-sm text-outline-variant">UID</span>
+</div>
+</div>
+<div class="flex flex-col gap-space-xs">
+<label class="font-label-sm text-label-sm text-on-surface-variant uppercase tracking-wider" for="distance-input">Distance (Priority Val)</label>
+<div class="flex items-center bg-surface-container-lowest px-space-md py-space-sm rounded-DEFAULT">
+<span class="material-symbols-outlined text-secondary text-[16px] mr-space-xs">speed</span>
+<input class="w-full bg-transparent font-body-md text-body-md text-secondary font-semibold outline-none focus:text-secondary-fixed" id="distance-input" max="999" min="10" type="number" value="185"/>
+<span class="font-label-sm text-label-sm text-outline-variant">px</span>
+</div>
+</div>
+</div>
+<!-- Primary Action Paddles -->
+<div class="grid grid-cols-2 sm:grid-cols-4 gap-space-sm pt-space-xs">
+<button class="flex flex-col items-center justify-center p-space-sm rounded-DEFAULT bg-primary-container text-on-primary-container hover:brightness-110 active:scale-95 transition-all shadow-sm" id="btn-insert" type="button">
+<span class="material-symbols-outlined text-[18px]">add_circle</span>
+<span class="font-label-md text-label-md mt-space-xs text-center font-bold">Insert</span>
+<span class="font-label-sm text-label-sm opacity-80">O(log n)</span>
+</button>
+<button class="flex flex-col items-center justify-center p-space-sm rounded-DEFAULT bg-surface-container-high text-error hover:bg-error-container hover:text-on-error-container active:scale-95 transition-all shadow-sm" id="btn-extract" type="button">
+<span class="material-symbols-outlined text-[18px]">eject</span>
+<span class="font-label-md text-label-md mt-space-xs text-center font-bold">Extract Min</span>
+<span class="font-label-sm text-label-sm opacity-80">O(log n)</span>
+</button>
+<button class="flex flex-col items-center justify-center p-space-sm rounded-DEFAULT bg-surface-container-high text-secondary hover:bg-secondary-container hover:text-on-secondary-container active:scale-95 transition-all shadow-sm" id="btn-peek" type="button">
+<span class="material-symbols-outlined text-[18px]">visibility</span>
+<span class="font-label-md text-label-md mt-space-xs text-center font-bold">Peek Min</span>
+<span class="font-label-sm text-label-sm opacity-80">O(1)</span>
+</button>
+<button class="flex flex-col items-center justify-center p-space-sm rounded-DEFAULT bg-surface-container-high text-tertiary hover:bg-tertiary-container hover:text-on-tertiary-container active:scale-95 transition-all shadow-sm" id="btn-heapify" type="button">
+<span class="material-symbols-outlined text-[18px]">restart_alt</span>
+<span class="font-label-md text-label-md mt-space-xs text-center font-bold">Heapify All</span>
+<span class="font-label-sm text-label-sm opacity-80">O(n)</span>
+</button>
+</div>
+<!-- Step Playback Controller -->
+<div class="bg-surface-container-lowest p-space-md rounded-DEFAULT flex flex-col gap-space-sm mt-space-xs">
+<div class="flex items-center justify-between">
+<span class="font-label-sm text-label-sm text-on-surface-variant uppercase tracking-wider">Step-by-Step Micro-Debugger</span>
+<span class="font-label-sm text-label-sm text-primary font-semibold">STAGE: SIFT_UP (3 of 4)</span>
+</div>
+<div class="flex items-center justify-between gap-space-xs">
+<button class="flex-1 py-space-xs px-space-sm rounded-full bg-surface-container hover:bg-surface-container-high text-on-surface flex items-center justify-center gap-space-xs transition-colors" id="btn-prev" type="button">
+<span class="material-symbols-outlined text-[16px]">fast_rewind</span>
+<span class="font-label-sm text-label-sm">Prev</span>
+</button>
+<button class="flex-1 py-space-xs px-space-sm rounded-full bg-primary-container text-on-primary-container flex items-center justify-center gap-space-xs font-semibold hover:brightness-110 transition-colors" id="btn-play" type="button">
+<span class="material-symbols-outlined text-[16px]">pause</span>
+<span class="font-label-sm text-label-sm">Pause</span>
+</button>
+<button class="flex-1 py-space-xs px-space-sm rounded-full bg-surface-container hover:bg-surface-container-high text-on-surface flex items-center justify-center gap-space-xs transition-colors" id="btn-next" type="button">
+<span class="font-label-sm text-label-sm">Next</span>
+<span class="material-symbols-outlined text-[16px]">fast_forward</span>
+</button>
+<button class="py-space-xs px-space-md rounded-full bg-surface-container text-outline hover:text-on-surface hover:bg-surface-container-high transition-colors" id="btn-reset" title="Reset heap state" type="button">
+<span class="material-symbols-outlined text-[16px]">refresh</span>
+</button>
+</div>
+</div>
+<!-- Active Step Explanation Callout Banner -->
+<div class="bg-surface-container p-space-md rounded-DEFAULT flex items-start gap-space-md shadow-sm">
+<div class="w-8 h-8 rounded-full bg-primary/20 text-primary flex items-center justify-center shrink-0 mt-0.5">
+<span class="material-symbols-outlined text-[20px]">swap_vert</span>
+</div>
+<div class="flex flex-col gap-space-xs min-w-0">
+<div class="flex items-center gap-space-sm">
+<span class="font-label-md text-label-md font-bold text-primary">STEP 3 // SIFT-UP IN PROGRESS</span>
+<span class="px-space-xs py-0.5 rounded bg-surface-container-lowest font-label-sm text-label-sm text-secondary">SWAP REQUIRED</span>
+</div>
+<p class="font-body-md text-body-md text-on-surface leading-snug">
+                Comparing child node <span class="text-primary font-bold">index 1</span> (Dist: 185px) with parent <span class="text-secondary font-bold">index 0</span> (Dist: 240px). Sift-up swap triggered because <code class="text-primary-fixed bg-surface-container-lowest px-1 rounded">185 &lt; 240</code> violates min-heap invariant.
+              </p>
+</div>
+</div>
+</div>
+<!-- Embedded Code View / Engine Inspector -->
+<div class="bg-surface-container-low rounded-lg p-space-lg flex flex-col gap-space-sm shadow-md">
+<div class="flex items-center justify-between">
+<div class="flex items-center gap-space-sm">
+<span class="material-symbols-outlined text-secondary text-[18px]">code</span>
+<span class="font-label-md text-label-md font-bold text-on-surface">MinHeap Implementation Preview</span>
+</div>
+<span class="font-label-sm text-label-sm text-outline">siftUp() loop</span>
+</div>
+<div class="bg-surface-container-lowest p-space-md rounded-DEFAULT font-label-sm text-label-sm overflow-x-auto leading-relaxed">
+<div class="text-outline-variant select-none">// Active TypeScript kernel sift routine</div>
+<div><span class="text-secondary">private</span> <span class="text-primary">siftUp</span>(index: <span class="text-tertiary">number</span>): <span class="text-tertiary">void</span> {</div>
+<div class="pl-4"><span class="text-secondary">while</span> (index &gt; <span class="text-primary-fixed">0</span>) {</div>
+<div class="pl-8"><span class="text-secondary">const</span> parent = Math.<span class="text-tertiary">floor</span>((index - <span class="text-primary-fixed">1</span>) / <span class="text-primary-fixed">2</span>);</div>
+<div class="pl-8 bg-primary/10 -mx-4 px-4 py-0.5 rounded text-primary flex items-center justify-between">
+<span><span class="text-secondary">if</span> (<span class="text-tertiary">this</span>.heap[index].distance &gt;= <span class="text-tertiary">this</span>.heap[parent].distance) <span class="text-secondary">break</span>;</span>
+<span class="text-label-sm text-primary uppercase font-bold">← EVAL: FALSE</span>
+</div>
+<div class="pl-8 bg-secondary/10 -mx-4 px-4 py-0.5 rounded text-secondary flex items-center justify-between">
+<span><span class="text-tertiary">this</span>.<span class="text-tertiary">swap</span>(index, parent);</span>
+<span class="text-label-sm text-secondary uppercase font-bold">← EXECUTING</span>
+</div>
+<div class="pl-8">index = parent;</div>
+<div class="pl-4">}</div>
+<div>}</div>
+</div>
+</div>
+</div>
+<!-- RIGHT SECTION: Synchronized Dual Visualizer (7 Columns) -->
+<div class="xl:col-span-7 flex flex-col gap-space-md">
+<!-- Binary Tree Canvas Card -->
+<div class="bg-surface-container-low rounded-lg p-space-lg flex flex-col gap-space-md shadow-md relative overflow-hidden">
+<!-- Diagram Top Toolbar & Math Formula Badges -->
+<div class="flex flex-col sm:flex-row sm:items-center justify-between gap-space-sm z-10">
+<div class="flex items-center gap-space-sm">
+<span class="material-symbols-outlined text-primary text-[20px]">account_tree</span>
+<span class="font-headline-md text-headline-md text-on-surface">Binary Tree Visualizer</span>
+</div>
+<!-- Mathematical Formula Annotations -->
+<div class="flex items-center gap-space-xs flex-wrap bg-surface-container-lowest px-space-sm py-space-xs rounded-full">
+<span class="font-label-sm text-label-sm text-outline-variant">Parent(i): <span class="text-primary">⌊(i-1)/2⌋</span></span>
+<span class="text-outline-variant font-label-sm text-label-sm">|</span>
+<span class="font-label-sm text-label-sm text-outline-variant">Left: <span class="text-secondary">2i+1</span></span>
+<span class="text-outline-variant font-label-sm text-label-sm">|</span>
+<span class="font-label-sm text-label-sm text-outline-variant">Right: <span class="text-tertiary">2i+2</span></span>
+</div>
+</div>
+<!-- Interactive Node Canvas Area -->
+<div class="relative w-full h-[400px] bg-surface-container-lowest rounded-DEFAULT flex items-center justify-center overflow-hidden">
+<!-- Grid Lines Visual Background -->
+<div class="absolute inset-0 opacity-10 bg-[radial-gradient(#ffc174_1px,transparent_1px)] [background-size:20px_20px]"></div>
+<!-- SVG Connecting Lines -->
+<svg class="absolute inset-0 w-full h-full pointer-events-none stroke-outline-variant" stroke-dasharray="4 4" stroke-width="2">
+<!-- Tier 0 to Tier 1 -->
+<line class="stroke-primary" stroke-dasharray="none" stroke-width="2.5" x1="50%" x2="28%" y1="18%" y2="45%"></line>
+<line x1="50%" x2="72%" y1="18%" y2="45%"></line>
+<!-- Tier 1 to Tier 2 -->
+<line x1="28%" x2="16%" y1="45%" y2="76%"></line>
+<line x1="28%" x2="38%" y1="45%" y2="76%"></line>
+<line x1="72%" x2="62%" y1="45%" y2="76%"></line>
+<line x1="72%" x2="84%" y1="45%" y2="76%"></line>
+</svg>
+<!-- TIER 0: Root Node [index 0] -->
+<div class="absolute top-[10%] left-1/2 -translate-x-1/2 flex flex-col items-center group">
+<span class="font-label-sm text-label-sm text-secondary font-bold mb-1">ROOT [0] • COMPARE PARENT</span>
+<div class="w-16 h-16 rounded-full bg-surface-container-highest shadow-xl flex flex-col items-center justify-center transition-transform hover:scale-105 ring-2 ring-secondary">
+<span class="font-label-sm text-label-sm text-on-surface-variant font-mono">#4</span>
+<span class="font-headline-md text-headline-md text-secondary font-bold leading-none">240</span>
+<span class="font-label-sm text-label-sm text-outline-variant">px</span>
+</div>
+</div>
+<!-- TIER 1: Left Child [index 1] - SIFTING NODE -->
+<div class="absolute top-[37%] left-[28%] -translate-x-1/2 flex flex-col items-center z-20">
+<span class="font-label-sm text-label-sm text-primary font-bold mb-1 flex items-center gap-1 animate-pulse">
+<span class="material-symbols-outlined text-[14px]">arrow_upward</span> [1] SIFTING
+              </span>
+<div class="w-16 h-16 rounded-full bg-primary-container shadow-2xl flex flex-col items-center justify-center transition-transform hover:scale-110 ring-4 ring-primary ring-offset-2 ring-offset-surface">
+<span class="font-label-sm text-label-sm text-on-primary-container font-mono font-bold">#8</span>
+<span class="font-headline-md text-headline-md text-on-primary-container font-extrabold leading-none">185</span>
+<span class="font-label-sm text-label-sm text-on-primary-container font-semibold">px</span>
+</div>
+</div>
+<!-- TIER 1: Right Child [index 2] - STABLE -->
+<div class="absolute top-[37%] left-[72%] -translate-x-1/2 flex flex-col items-center">
+<span class="font-label-sm text-label-sm text-outline mb-1">[2] STABLE</span>
+<div class="w-14 h-14 rounded-full bg-surface-container shadow-md flex flex-col items-center justify-center transition-transform hover:scale-105">
+<span class="font-label-sm text-label-sm text-outline font-mono">#2</span>
+<span class="font-headline-md text-headline-md text-on-surface font-semibold leading-none">210</span>
+<span class="font-label-sm text-label-sm text-outline-variant">px</span>
+</div>
+</div>
+<!-- TIER 2: Leaf Nodes [index 3, 4, 5, 6] -->
+<!-- Index 3 -->
+<div class="absolute top-[68%] left-[16%] -translate-x-1/2 flex flex-col items-center">
+<span class="font-label-sm text-label-sm text-outline mb-1">[3]</span>
+<div class="w-12 h-12 rounded-full bg-surface-container shadow flex flex-col items-center justify-center">
+<span class="font-label-sm text-label-sm text-outline">#1</span>
+<span class="font-label-lg text-label-lg text-on-surface font-bold">320</span>
+</div>
+</div>
+<!-- Index 4 -->
+<div class="absolute top-[68%] left-[38%] -translate-x-1/2 flex flex-col items-center">
+<span class="font-label-sm text-label-sm text-outline mb-1">[4]</span>
+<div class="w-12 h-12 rounded-full bg-surface-container shadow flex flex-col items-center justify-center">
+<span class="font-label-sm text-label-sm text-outline">#5</span>
+<span class="font-label-lg text-label-lg text-on-surface font-bold">410</span>
+</div>
+</div>
+<!-- Index 5 -->
+<div class="absolute top-[68%] left-[62%] -translate-x-1/2 flex flex-col items-center">
+<span class="font-label-sm text-label-sm text-outline mb-1">[5]</span>
+<div class="w-12 h-12 rounded-full bg-surface-container shadow flex flex-col items-center justify-center">
+<span class="font-label-sm text-label-sm text-outline">#7</span>
+<span class="font-label-lg text-label-lg text-on-surface font-bold">295</span>
+</div>
+</div>
+<!-- Index 6 -->
+<div class="absolute top-[68%] left-[84%] -translate-x-1/2 flex flex-col items-center">
+<span class="font-label-sm text-label-sm text-outline mb-1">[6]</span>
+<div class="w-12 h-12 rounded-full bg-surface-container shadow flex flex-col items-center justify-center">
+<span class="font-label-sm text-label-sm text-outline">#3</span>
+<span class="font-label-lg text-label-lg text-on-surface font-bold">380</span>
+</div>
+</div>
+<!-- Canvas Legend Anchor -->
+<div class="absolute bottom-space-sm left-space-md flex items-center gap-space-md text-label-sm font-label-sm bg-surface-container-low/90 px-space-md py-space-xs rounded-full">
+<span class="flex items-center gap-1.5"><span class="w-2.5 h-2.5 rounded-full bg-primary-container"></span> Sifting (Active)</span>
+<span class="flex items-center gap-1.5"><span class="w-2.5 h-2.5 rounded-full bg-secondary"></span> Comparison Target</span>
+<span class="flex items-center gap-1.5"><span class="w-2.5 h-2.5 rounded-full bg-surface-container-high"></span> Stable</span>
+</div>
+</div>
+<!-- Linear Memory Array Representation (Array Index Blocks) -->
+<div class="flex flex-col gap-space-xs mt-space-xs">
+<div class="flex items-center justify-between">
+<span class="font-label-sm text-label-sm text-on-surface-variant uppercase tracking-wider">Sequential Memory Buffer Representation (heap: Tortoise[])</span>
+<span class="font-label-sm text-label-sm text-tertiary">Length: 7 / Capacity: 16</span>
+</div>
+<div class="grid grid-cols-8 gap-space-xs">
+<!-- Cell 0 (Root/Target) -->
+<div class="flex flex-col items-center bg-surface-container p-space-xs rounded-DEFAULT ring-1 ring-secondary">
+<span class="font-label-sm text-label-sm text-secondary font-bold">ROOT</span>
+<div class="w-full py-space-xs my-space-xs rounded bg-surface-container-highest text-center font-label-lg text-label-lg text-secondary font-bold">
+                  240
+                </div>
+<span class="font-label-sm text-label-sm text-outline">i = 0</span>
+</div>
+<!-- Cell 1 (Sifting Candidate) -->
+<div class="flex flex-col items-center bg-primary-container/20 p-space-xs rounded-DEFAULT ring-2 ring-primary">
+<span class="font-label-sm text-label-sm text-primary font-bold animate-pulse">SWAP</span>
+<div class="w-full py-space-xs my-space-xs rounded bg-primary-container text-center font-label-lg text-label-lg text-on-primary-container font-extrabold">
+                  185
+                </div>
+<span class="font-label-sm text-label-sm text-primary font-bold">i = 1</span>
+</div>
+<!-- Cell 2 -->
+<div class="flex flex-col items-center bg-surface-container p-space-xs rounded-DEFAULT">
+<span class="font-label-sm text-label-sm text-outline">#2</span>
+<div class="w-full py-space-xs my-space-xs rounded bg-surface-container-lowest text-center font-label-lg text-label-lg text-on-surface">
+                  210
+                </div>
+<span class="font-label-sm text-label-sm text-outline">i = 2</span>
+</div>
+<!-- Cell 3 -->
+<div class="flex flex-col items-center bg-surface-container p-space-xs rounded-DEFAULT">
+<span class="font-label-sm text-label-sm text-outline">#1</span>
+<div class="w-full py-space-xs my-space-xs rounded bg-surface-container-lowest text-center font-label-lg text-label-lg text-on-surface">
+                  320
+                </div>
+<span class="font-label-sm text-label-sm text-outline">i = 3</span>
+</div>
+<!-- Cell 4 -->
+<div class="flex flex-col items-center bg-surface-container p-space-xs rounded-DEFAULT">
+<span class="font-label-sm text-label-sm text-outline">#5</span>
+<div class="w-full py-space-xs my-space-xs rounded bg-surface-container-lowest text-center font-label-lg text-label-lg text-on-surface">
+                  410
+                </div>
+<span class="font-label-sm text-label-sm text-outline">i = 4</span>
+</div>
+<!-- Cell 5 -->
+<div class="flex flex-col items-center bg-surface-container p-space-xs rounded-DEFAULT">
+<span class="font-label-sm text-label-sm text-outline">#7</span>
+<div class="w-full py-space-xs my-space-xs rounded bg-surface-container-lowest text-center font-label-lg text-label-lg text-on-surface">
+                  295
+                </div>
+<span class="font-label-sm text-label-sm text-outline">i = 5</span>
+</div>
+<!-- Cell 6 -->
+<div class="flex flex-col items-center bg-surface-container p-space-xs rounded-DEFAULT">
+<span class="font-label-sm text-label-sm text-outline">#3</span>
+<div class="w-full py-space-xs my-space-xs rounded bg-surface-container-lowest text-center font-label-lg text-label-lg text-on-surface">
+                  380
+                </div>
+<span class="font-label-sm text-label-sm text-outline">i = 6</span>
+</div>
+<!-- Cell 7 (Empty Slot) -->
+<div class="flex flex-col items-center bg-surface-container-lowest/60 p-space-xs rounded-DEFAULT border-none">
+<span class="font-label-sm text-label-sm text-outline-variant">NIL</span>
+<div class="w-full py-space-xs my-space-xs rounded bg-transparent text-center font-label-lg text-label-lg text-outline-variant">
+                  --
+                </div>
+<span class="font-label-sm text-label-sm text-outline-variant">i = 7</span>
+</div>
+</div>
+</div>
+</div>
+</div>
+</div>
+<!-- BOTTOM KNOWLEDGE CARDS (3-column Architecture) -->
+<div class="grid grid-cols-1 md:grid-cols-3 gap-space-lg pt-space-xs">
+<!-- Card A: Algorithmic Tradeoffs -->
+<div class="bg-surface-container-low rounded-lg p-space-lg flex flex-col justify-between gap-space-md shadow-md">
+<div class="flex flex-col gap-space-xs">
+<div class="w-10 h-10 rounded-full bg-primary/10 text-primary flex items-center justify-center">
+<span class="material-symbols-outlined text-[22px]">compare_arrows</span>
+</div>
+<h2 class="font-headline-md text-headline-md text-on-surface font-bold pt-space-xs">Why Min-Heap over Sorted Array?</h2>
+<p class="font-body-md text-body-md text-on-surface-variant">
+            A sorted array offers instant <code class="text-secondary font-semibold">O(1)</code> peek and min-extraction, but inserting a dynamic target costs <code class="text-error font-semibold">O(n)</code> shifting overhead.
+          </p>
+</div>
+<div class="bg-surface-container-lowest p-space-md rounded-DEFAULT flex flex-col gap-space-xs">
+<div class="flex items-center justify-between font-label-sm text-label-sm">
+<span class="text-outline">Operation</span>
+<span class="text-primary font-bold">Min-Heap</span>
+<span class="text-outline-variant">Sorted Array</span>
+</div>
+<div class="flex items-center justify-between font-label-md text-label-md">
+<span class="text-on-surface">Insert(node)</span>
+<span class="text-primary font-bold">O(log n)</span>
+<span class="text-error">O(n)</span>
+</div>
+<div class="flex items-center justify-between font-label-md text-label-md">
+<span class="text-on-surface">ExtractMin()</span>
+<span class="text-primary font-bold">O(log n)</span>
+<span class="text-secondary font-bold">O(1)</span>
+</div>
+</div>
+</div>
+<!-- Card B: Tie-Breaking Rule -->
+<div class="bg-surface-container-low rounded-lg p-space-lg flex flex-col justify-between gap-space-md shadow-md">
+<div class="flex flex-col gap-space-xs">
+<div class="w-10 h-10 rounded-full bg-secondary/10 text-secondary flex items-center justify-center">
+<span class="material-symbols-outlined text-[22px]">balance</span>
+</div>
+<h2 class="font-headline-md text-headline-md text-on-surface font-bold pt-space-xs">Deterministic Tie-Breaking</h2>
+<p class="font-body-md text-body-md text-on-surface-variant">
+            When two tortoises are equidistant to the pond perimeter, the heap comparator applies secondary key tie-breaking to avoid race conditions.
+          </p>
+</div>
+<div class="bg-surface-container-lowest p-space-md rounded-DEFAULT flex flex-col gap-space-xs">
+<span class="font-label-sm text-label-sm text-outline uppercase tracking-wider">Comparator Invariant</span>
+<p class="font-label-sm text-label-sm text-on-surface">
+<span class="text-primary font-mono">diff = a.distance - b.distance</span><br/>
+<span class="text-secondary font-mono">if (diff === 0) return a.id - b.id;</span>
+</p>
+<span class="font-label-sm text-label-sm text-secondary font-semibold pt-1">Result: Smaller Tortoise ID receives priority dispatch.</span>
+</div>
+</div>
+<!-- Card C: Hunter Gap Formula -->
+<div class="bg-surface-container-low rounded-lg p-space-lg flex flex-col justify-between gap-space-md shadow-md">
+<div class="flex flex-col gap-space-xs">
+<div class="w-10 h-10 rounded-full bg-tertiary/10 text-tertiary flex items-center justify-center">
+<span class="material-symbols-outlined text-[22px]">radar</span>
+</div>
+<h2 class="font-headline-md text-headline-md text-on-surface font-bold pt-space-xs">Hunter Gap Telemetry</h2>
+<p class="font-body-md text-body-md text-on-surface-variant">
+            Each successful min-extraction moves the robotic tracker 25% closer to the target quadrant. Pacing relies directly on heap traversal velocity.
+          </p>
+</div>
+<div class="bg-surface-container-lowest p-space-md rounded-DEFAULT flex flex-col gap-space-xs">
+<div class="flex items-center justify-between">
+<span class="font-label-sm text-label-sm text-outline uppercase tracking-wider">Decay Function</span>
+<span class="font-label-sm text-label-sm text-tertiary font-bold">ΔGap = -25%</span>
+</div>
+<div class="font-headline-md text-headline-md text-primary font-mono font-bold">
+            gap<sub class="text-label-sm">k+1</sub> = gap<sub class="text-label-sm">k</sub> × 0.75
+          </div>
+<div class="w-full bg-surface-container h-2 rounded-full overflow-hidden mt-1">
+<div class="bg-tertiary h-full w-3/4 rounded-full"></div>
+</div>
+</div>
+</div>
+</div>
+</div>
+<script>
+    // Lightweight Micro-Interaction State Logic
+    document.addEventListener('DOMContentLoaded', () => {
+      const btnPlay = document.getElementById('btn-play');
+      let isPlaying = false;
+
+      if (btnPlay) {
+        btnPlay.addEventListener('click', () => {
+          isPlaying = !isPlaying;
+          const icon = btnPlay.querySelector('.material-symbols-outlined');
+          const label = btnPlay.querySelector('span:last-child');
+          
+          if (isPlaying) {
+            icon.textContent = 'pause';
+            label.textContent = 'Pause';
+            btnPlay.classList.add('brightness-125');
+          } else {
+            icon.textContent = 'play_arrow';
+            label.textContent = 'Play';
+            btnPlay.classList.remove('brightness-125');
+          }
+        });
+      }
+
+      // Quick visual feedback on insert button
+      const btnInsert = document.getElementById('btn-insert');
+      if (btnInsert) {
+        btnInsert.addEventListener('click', () => {
+          btnInsert.classList.add('ring-2', 'ring-primary');
+          setTimeout(() => btnInsert.classList.remove('ring-2', 'ring-primary'), 300);
+        });
+      }
+    });
+  </script>
+</div></main><footer class="w-full bg-surface-container-lowest/90 py-space-md"><div class="w-full px-margin-desktop flex flex-col md:flex-row items-center justify-between gap-space-sm text-on-surface-variant"><div class="flex items-center gap-space-md"><span class="font-label-sm text-label-sm text-secondary">STATUS: HEAP_OK</span><span class="font-label-sm text-label-sm text-outline-variant">|</span><span class="font-label-sm text-label-sm">POND TELEMETRY: ACTIVE (O(log n) SIFT-DOWN ENGINE)</span></div><div class="font-label-sm text-label-sm text-on-surface-variant/80">© 2024 Tortoise Lake Systems. Min-Heap &amp; Priority Queue Interactive Simulator.</div></div></footer></body></html>
